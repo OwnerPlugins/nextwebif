@@ -1,0 +1,38 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          nextwebif
+# Required-Start:    $network $remote_fs
+# Required-Stop:     $network $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: NextWebif web interface for enigma2
+### END INIT INFO
+
+DAEMON=/usr/bin/nextwebif
+PIDFILE=/var/run/nextwebif.pid
+LOG=/tmp/nextwebif.log
+ARGS="-config /etc/nextwebif/config.json"
+
+[ -x "$DAEMON" ] || exit 0
+
+start() {
+	echo "Starting NextWebif"
+	mkdir -p /etc/nextwebif
+	start-stop-daemon -S -b -m -p "$PIDFILE" -x /bin/sh -- -c "exec $DAEMON $ARGS >>$LOG 2>&1"
+}
+
+stop() {
+	echo "Stopping NextWebif"
+	start-stop-daemon -K -p "$PIDFILE" -q
+	rm -f "$PIDFILE"
+}
+
+case "$1" in
+	start) start ;;
+	stop) stop ;;
+	restart|reload|force-reload) stop; sleep 1; start ;;
+	status)
+		if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then echo "running"; else echo "stopped"; exit 3; fi ;;
+	*) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac
+exit 0

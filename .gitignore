@@ -1,0 +1,8 @@
+node_modules/
+web/.svelte-kit/
+web/build/
+bin/
+server/internal/app/dist/*
+!server/internal/app/dist/.gitkeep
+.DS_Store
+*.tgz

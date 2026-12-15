@@ -1,0 +1,12 @@
+# docker compose -f docker/compose.yaml up -d --build
+# In NextWebif → Einstellungen → Streaming → „Externer Dienst“:
+#   http://<docker-host>:8787/remux?url={url}                (Bild kopieren, Ton → AAC)
+#   http://<docker-host>:8787/remux?url={url}&video=h264&height=720   (komplett umwandeln, z. B. für unterwegs)
+services:
+  nextwebif-remux:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8787:8787"
+    restart: unless-stopped
