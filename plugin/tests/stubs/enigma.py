@@ -191,3 +191,9 @@ class eStreamServer(object):
 
     def getConnectedClients(self):
         return [("192.168.1.20", SERVICES[2][0], 0)]
+
+
+class pNavigation(object):
+    isRealRecording = 1
+    isStreaming = 2
+    isPseudoRecording = 4

@@ -18,6 +18,11 @@ class _Svc(object):
     def frontendInfo(self): return _FE(8)
 
 
+class _Rec(object):
+    def __init__(self, n): self.n = n
+    def frontendInfo(self): return _FE(self.n)
+
+
 class _SR(object):
     def __init__(self, ref): self.ref = eServiceReference(ref)
     def getServiceName(self): return "ZDF HD"
@@ -59,7 +64,10 @@ class _Nav(object):
 
     def getCurrentlyPlayingServiceReference(self): return self.cur
     def getCurrentService(self): return _Svc()
-    def getRecordings(self): return [1]
+    def getRecordings(self, simulate=False, kind=None):
+        if kind == 2:  # pNavigation.isStreaming
+            return [_Rec(9)]
+        return [1]
     def playService(self, ref): self.cur = ref
 
 

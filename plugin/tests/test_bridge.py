@@ -31,7 +31,8 @@ calls = [
     ("POST", "/reload", {"mode": 2}),
 ]
 tn = bridge.tuners({})
-assert tn[8]["live"] == "Das Erste HD" and tn[8]["rec"] == "ZDF HD" and not any(t["stream"] for t in tn), tn[8]
+assert tn[8]["live"] == "Das Erste HD" and tn[8]["rec"] == "ZDF HD", tn[8]
+assert tn[9]["stream"] and not any(t["stream"] for i, t in enumerate(tn) if i != 9), tn
 fails = 0
 for m, p, arg in calls:
     if p in ("/timers/toggle", "/timers/delete"):

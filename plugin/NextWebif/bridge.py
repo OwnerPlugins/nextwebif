@@ -266,7 +266,37 @@ def tuners(q=None):
 					out[n]["rec"] = (out[n]["rec"] + ", " + name) if out[n]["rec"] else name
 	except Exception:
 		pass
+	# streams (browser, VLC, other boxes): enigma2 registers every stream
+	# client as a pseudo recording of type isStreaming
+	try:
+		names = []
+		from enigma import eStreamServer
+		for c in eStreamServer.getInstance().getConnectedClients() or []:
+			name = _service_name(_s(c[1])) if len(c) > 1 and c[1] else ""
+			if name and name not in names:
+				names.append(name)
+		label = ", ".join(names) or "Stream"
+		for rs in _streaming_services(nav):
+			fe = rs.frontendInfo()
+			n = _tuner_number(fe) if fe else -1
+			if 0 <= n < len(out) and not out[n]["stream"]:
+				# with one channel streamed the name is exact, with several we
+				# show all names on every streaming tuner
+				out[n]["stream"] = label
+	except Exception:
+		pass
 	return out
+
+
+def _streaming_services(nav):
+	from enigma import pNavigation
+	kind = getattr(pNavigation, "isStreaming", None)
+	if kind is None:
+		return []
+	try:
+		return nav.getRecordings(False, kind) or []
+	except TypeError:
+		return []
 
 
 def info(q):
