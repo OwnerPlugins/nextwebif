@@ -292,6 +292,13 @@ def tuners(q=None):
 				timer_recs[n] -= 1
 				continue
 			out[n]["stream"] = label
+		# images that keep streams out of getRecordings(): every tuner in use
+		# that is neither the live picture nor a recording carries a stream
+		mask = tuner_use_mask()
+		if names and mask:
+			for n in range(len(out)):
+				if mask >> n & 1 and not (out[n]["live"] or out[n]["rec"] or out[n]["stream"]):
+					out[n]["stream"] = label
 	except Exception:
 		pass
 	return out
@@ -730,7 +737,50 @@ def ping(q):
 # HTTP plumbing
 # --------------------------------------------------------------------------
 
+def debug_tuners(q):
+	"""Raw view of everything that tells which tuner is in use – for bug reports."""
+	import traceback
+	nav = _nav()
+	out = {}
+
+	def attempt(key, fn):
+		try:
+			out[key] = fn()
+		except Exception:
+			out[key] = "ERROR " + traceback.format_exc().strip().splitlines()[-1]
+
+	def fe_dump(svc):
+		fe = svc.frontendInfo() if svc is not None and hasattr(svc, "frontendInfo") else None
+		if not fe:
+			return None
+		d = {}
+		for k, f in (("all", lambda: fe.getAll(True)), ("data", lambda: fe.getFrontendData())):
+			try:
+				v = f()
+				d[k] = dict((str(a), _s(b) if isinstance(b, (bytes, str)) else b) for a, b in (v or {}).items() if isinstance(b, (int, str, bytes, float)))
+			except Exception as e:
+				d[k] = "ERROR %s" % e
+		return d
+
+	def recs(*args):
+		r = nav.getRecordings(*args) or []
+		return [{"repr": repr(x)[:80], "fe": fe_dump(x)} for x in r]
+
+	attempt("getRecordings()", lambda: recs())
+	attempt("getRecordings(False)", lambda: recs(False))
+	attempt("pNavigation", lambda: dict((k, getattr(__import__("enigma").pNavigation, k)) for k in dir(__import__("enigma").pNavigation) if k.startswith("is")))
+	attempt("getRecordings(False, any)", lambda: recs(False, getattr(__import__("enigma").pNavigation, "isAnyRecording", 0xffff)))
+	attempt("streamClients", lambda: [[_s(y) if isinstance(y, (str, bytes)) else y for y in c] for c in (__import__("enigma").eStreamServer.getInstance().getConnectedClients() or [])])
+	attempt("currentService", lambda: fe_dump(nav.getCurrentService()))
+	attempt("recordTimers", lambda: [[t.state, bool(t.justplay), repr(getattr(t, "record_service", None))[:60]] for t in nav.RecordTimer.timer_list if t.state == 2])
+	attempt("useMask", lambda: tuner_use_mask())
+	attempt("activeStreamings", lambda: repr(getattr(nav, "activeStreamings", None))[:300])
+	attempt("navMethods", lambda: [m for m in dir(nav) if "ecord" in m or "tream" in m])
+	return out
+
+
 GET = {
+	"/debug/tuners": debug_tuners,
 	"/ping": ping, "/status": status, "/info": info, "/tuners": tuners, "/signal": signal,
 	"/bouquets": bouquets, "/services": services,
 	"/epg/now": epg_now, "/epg/next": epg_next, "/epg/service": epg_service,
@@ -782,8 +832,46 @@ class Bridge(resource.Resource):
 _port = None
 
 
+# enigma2 reports which frontends are in use as a bit mask (the same signal
+# drives the A/B/C… tuner letters in the infobar). Streams are not listed in
+# getRecordings() on every image, but they always show up here.
+_use_mask = None
+
+
+def _mask_changed(mask):
+	global _use_mask
+	_use_mask = int(mask)
+
+
+def _watch_tuners():
+	try:
+		from enigma import eDVBResourceManager
+		rm = eDVBResourceManager.getInstance()
+		if rm and _mask_changed not in rm.frontendUseMaskChanged.get():
+			rm.frontendUseMaskChanged.get().append(_mask_changed)
+	except Exception as e:
+		print("[NextWebif] tuner mask unavailable: %s" % e)
+
+
+def tuner_use_mask():
+	if _use_mask is not None:
+		return _use_mask
+	# not changed since we started: ask the infobar's TunerInfo source
+	try:
+		from Screens.InfoBar import InfoBar
+		ib = InfoBar.instance
+		src = ib and ib.get("TunerInfo") if hasattr(ib, "get") else None
+		m = getattr(src, "tuner_use_mask", None)
+		if m is not None:
+			return int(m)
+	except Exception:
+		pass
+	return None
+
+
 def start(session=None):
 	global _port
+	_watch_tuners()
 	if session is not None:
 		set_session(session)
 	if _port is not None:

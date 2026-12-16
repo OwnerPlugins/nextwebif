@@ -197,3 +197,17 @@ class pNavigation(object):
     isRealRecording = 1
     isStreaming = 2
     isPseudoRecording = 4
+
+
+class _Sig(object):
+    def __init__(self): self.l = []
+    def get(self): return self.l
+
+
+class eDVBResourceManager(object):
+    _i = None
+    def __init__(self): self.frontendUseMaskChanged = _Sig()
+    @classmethod
+    def getInstance(cls):
+        cls._i = cls._i or cls()
+        return cls._i
