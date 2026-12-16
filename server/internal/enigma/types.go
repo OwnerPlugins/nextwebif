@@ -23,6 +23,10 @@ type Status struct {
 type Tuner struct {
 	Name string `json:"name"`
 	Type string `json:"type"`
+	// What the tuner is busy with right now (service names, empty when idle).
+	Live   string `json:"live,omitempty"`
+	Rec    string `json:"rec,omitempty"`
+	Stream string `json:"stream,omitempty"`
 }
 
 type Disk struct {
@@ -136,6 +140,7 @@ type Adapter interface {
 	Name() string
 	Status(ctx context.Context) (Status, error)
 	Info(ctx context.Context) (DeviceInfo, error)
+	Tuners(ctx context.Context) ([]Tuner, error)
 	Signal(ctx context.Context) (Signal, error)
 
 	Bouquets(ctx context.Context, radio bool) ([]Bouquet, error)

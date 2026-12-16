@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { api, urls } from '#lib/api';
 	import { clock, live, play, toast, toastError } from '#lib/state.svelte';
-	import type { DeviceInfo, EpgEvent, Timer } from '#lib/types';
+	import type { DeviceInfo, EpgEvent, Timer, Tuner } from '#lib/types';
 	import { fmtMinutes, fmtRelDay, fmtTime, progress, remaining } from '#lib/util';
 	import Picon from '#lib/components/Picon.svelte';
 	import Modal from '#lib/components/Modal.svelte';
@@ -48,11 +48,38 @@
 		img.src = u;
 	}
 
+	// ---- tuners (refreshed while the page is open) ----
+	let tuners = $state<Tuner[]>([]);
+	let busy = $derived(tuners.map((t, i) => [t, i] as const).filter(([t]) => t.live || t.rec || t.stream));
+	let liveTuner = $derived(busy.find(([t]) => t.live));
+	const letter = (t: Tuner, i: number) => t.name.replace(/^Tuner\s*/i, '') || String.fromCharCode(65 + i);
+	const shortType = (type: string) => {
+		const m = type.match(/DVB-[A-Z0-9]+/i);
+		return (m ? m[0].toUpperCase() : type) + (/FBC/i.test(type) ? ' FBC' : '');
+	};
+	function loadTuners() {
+		api.tuners().then((t) => (tuners = t)).catch(() => {});
+	}
+	let tunerKey = '';
+	$effect(() => {
+		// refresh right after zapping / recording changes
+		const k = `${live.status?.serviceRef}|${live.status?.recording}|${live.status?.standby}`;
+		if (k !== tunerKey) {
+			tunerKey = k;
+			setTimeout(loadTuners, 800);
+		}
+	});
+
 	onMount(() => {
+		loadTuners();
+		const tv = setInterval(() => document.visibilityState === 'visible' && loadTuners(), 10000);
 		api.info().then((i) => (info = i)).catch(toastError);
 		api.timers().then((t) => (timers = t.filter((x) => x.end > Date.now() / 1000 && x.state < 3).slice(0, 5))).catch(() => {});
 		const iv = setInterval(() => document.visibilityState === 'visible' && refreshShot(), 15000);
-		return () => clearInterval(iv);
+		return () => {
+			clearInterval(iv);
+			clearInterval(tv);
+		};
 	});
 
 	function watch() {
@@ -149,7 +176,7 @@
 
 		<!-- SIGNAL -->
 		<section class="panel card">
-			<div class="card-head"><Satellite size={18} /><h3>Empfang</h3><span class="spacer"></span><span class="tiny dim">{sig?.db ?? ''}</span></div>
+			<div class="card-head"><Satellite size={18} /><h3>Empfang</h3>{#if liveTuner}<span class="chip ok" title={liveTuner[0].type}>Tuner {letter(liveTuner[0], liveTuner[1])}</span>{/if}<span class="spacer"></span><span class="tiny dim">{sig?.db ?? ''}</span></div>
 			<div class="gauges">
 				{#each [{ l: 'SNR', v: sig?.snr ?? 0, c: '#64d2ff' }, { l: 'AGC', v: sig?.agc ?? 0, c: '#30d158' }] as g}
 					<div class="gauge" style="--c:{g.c}; background:{gauge(g.v)}">
@@ -202,12 +229,26 @@
 
 		<!-- TUNERS -->
 		<section class="panel card">
-			<div class="card-head"><Network size={18} /><h3>Tuner</h3><span class="spacer"></span><span class="tiny dim">{info?.tuners?.length ?? 0}</span></div>
+			<div class="card-head"><Network size={18} /><h3>Tuner</h3><span class="spacer"></span><span class="tiny dim">{busy.length} von {tuners.length} belegt</span></div>
 			<div class="tuners">
-				{#each info?.tuners ?? [] as t, i}
-					<div class="tuner" title={t.type}><b>{String.fromCharCode(65 + i)}</b><span class="tiny dim ellipsis">{t.type}</span></div>
+				{#each tuners as t, i}
+					<div class="tuner" class:live={!!t.live} class:rec={!!t.rec} class:stream={!!t.stream && !t.live && !t.rec} title="{t.name} · {t.type}">
+						<b>{letter(t, i)}</b>
+						<span class="tiny ellipsis">{shortType(t.type)}</span>
+					</div>
 				{/each}
 			</div>
+			{#if busy.length}
+				<div class="busy">
+					{#each busy as [t, i]}
+						{#if t.live}<div class="use"><span class="tl live">{letter(t, i)}</span><span class="kind">Live</span><span class="ellipsis">{t.live}</span></div>{/if}
+						{#if t.rec}<div class="use"><span class="tl rec">{letter(t, i)}</span><span class="kind">Aufnahme</span><span class="ellipsis">{t.rec}</span></div>{/if}
+						{#if t.stream}<div class="use"><span class="tl stream">{letter(t, i)}</span><span class="kind">Stream</span><span class="ellipsis">{t.stream}</span></div>{/if}
+					{/each}
+				</div>
+			{:else if tuners.length}
+				<div class="small dim" style="margin-top:12px">Alle Tuner frei</div>
+			{/if}
 		</section>
 
 		<!-- STORAGE -->
@@ -434,22 +475,82 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 2px;
-		padding: 10px 6px;
-		border-radius: 12px;
-		background: rgba(120, 120, 128, 0.13);
-		border: 1px solid var(--line);
+		gap: 1px;
+		padding: 8px 4px;
+		border-radius: 10px;
+		background: var(--fill-4);
+		color: var(--text-3);
 		min-width: 0;
+		transition: background 0.3s;
 	}
 	.tuner b {
-		font-size: 1.1rem;
-		background: var(--grad);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+		font-size: 17px;
+		font-family: var(--font-rounded);
+		color: var(--text-2);
 	}
 	.tuner span {
 		max-width: 100%;
+		font-size: 10px;
+	}
+	.tuner.live {
+		background: rgba(48, 209, 88, 0.16);
+		color: var(--ok);
+	}
+	.tuner.live b {
+		color: var(--ok);
+	}
+	.tuner.rec {
+		background: rgba(255, 69, 58, 0.18);
+		color: var(--rec);
+	}
+	.tuner.rec b {
+		color: var(--rec);
+	}
+	.tuner.stream {
+		background: var(--accent-soft);
+		color: var(--accent-text);
+	}
+	.tuner.stream b {
+		color: var(--accent-text);
+	}
+	.busy {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.use {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13.5px;
+		min-width: 0;
+	}
+	.tl {
+		flex: none;
+		width: 22px;
+		height: 22px;
+		border-radius: 6px;
+		display: grid;
+		place-items: center;
+		font-weight: 700;
+		font-size: 12px;
+		color: #fff;
+	}
+	.tl.live {
+		background: var(--ok);
+		color: #000;
+	}
+	.tl.rec {
+		background: var(--rec);
+	}
+	.tl.stream {
+		background: var(--accent);
+	}
+	.kind {
+		flex: none;
+		color: var(--text-2);
+		width: 64px;
 	}
 	.disk + .disk {
 		margin-top: 14px;

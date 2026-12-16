@@ -23,7 +23,7 @@ var fixtures = map[string]string{
 		"name": "Tatort", "description": "Krimi", "begin": 1765652400, "end": 1765658000, "state": 0, "disabled": 0, "repeated": 0, "eit": 99, "justplay": 0}]}`,
 	"/api/about": `{"info": {"brand": "Vu+", "model": "Duo 4K SE", "chipset": "BCM7444S", "imagever": "7.6", "friendlyimagedistro": "openATV",
 		"enigmaver": "2025-06-01", "kernelver": "4.1.20", "webifver": "OWIF 2.2", "uptime": "1d 2:03",
-		"tuners": [{"name": "Tuner A", "type": "DVB-S2X FBC"}], "hdd": [{"model": "WD", "mount": "/media/hdd", "capacity": "1.8 TB", "free": "1.2 TB"}],
+		"tuners": [{"name": "Tuner A", "type": "DVB-S2X FBC", "live": "Das Erste HD", "rec": "", "stream": ""}, {"name": "Tuner B", "type": "DVB-C", "live": "", "rec": ["ZDF HD", "ZDFneo HD"], "stream": "N/A"}], "hdd": [{"model": "WD", "mount": "/media/hdd", "capacity": "1.8 TB", "free": "1.2 TB"}],
 		"ifaces": [{"name": "eth0", "ip": "192.168.1.40", "mac": "00:1d"}]}}`,
 	"/api/settings":          `{"result": true, "settings": [["config.usage.infobar_timeout", "5"], ["config.av.videomode.HDMI", "2160p"]]}`,
 	"/api/signal":            `{"snr": 87, "db": "13.40 dB", "agc": 95, "ber": 0}`,
@@ -60,7 +60,7 @@ func TestOpenWebifParsing(t *testing.T) {
 		t.Errorf("timers: %v %+v", err, tm)
 	}
 	info, err := o.Info(ctx)
-	if err != nil || info.Model != "Duo 4K SE" || info.Image != "openATV 7.6" || len(info.Tuners) != 1 {
+	if err != nil || info.Model != "Duo 4K SE" || info.Image != "openATV 7.6" || len(info.Tuners) != 2 || info.Tuners[0].Live != "Das Erste HD" || info.Tuners[1].Rec != "ZDF HD, ZDFneo HD" || info.Tuners[1].Stream != "" {
 		t.Errorf("info: %v %+v", err, info)
 	}
 	set, err := o.Settings(ctx)

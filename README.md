@@ -53,6 +53,7 @@ wget -qO- https://raw.githubusercontent.com/denuemaster/nextwebif/main/packaging
 
 Or download `nextwebif.ipk` from the [latest release](../../releases/latest) and run `opkg install /tmp/nextwebif.ipk`.
 
+The installer restarts the GUI afterwards so the plugin appears (skip with `... | NO_GUI_RESTART=1 sh`).
 Then open `http://<receiver-ip>:8090` and set a password.
 The plugin menu entry **NextWebif** on the TV shows the address as well.
 

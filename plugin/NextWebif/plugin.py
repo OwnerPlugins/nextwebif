@@ -20,15 +20,42 @@ def _port():
 		return 8090
 
 
-def _ip():
-	s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+VPN_PREFIXES = ("lo", "tun", "tap", "wg", "ppp", "docker", "veth", "br-", "zt", "tailscale", "ipsec", "vti", "gre", "sit")
+
+
+def _ips():
+	"""LAN IPv4 addresses of the box. VPN/tunnel interfaces are ignored, so an
+	active WireGuard/OpenVPN connection does not hide the real address."""
+	ips = []
+	# 1) what enigma2's own network setup knows (eth0, wlan0 …)
 	try:
-		s.connect(("10.255.255.255", 1))  # no packet is sent
-		return s.getsockname()[0]
+		from Components.Network import iNetwork
+		for iface in iNetwork.getConfiguredAdapters():
+			if iface.startswith(VPN_PREFIXES):
+				continue
+			ip = iNetwork.getAdapterAttribute(iface, "ip")
+			if ip and ip != [0, 0, 0, 0]:
+				ips.append("%d.%d.%d.%d" % tuple(ip))
 	except Exception:
-		return "IP-der-Box"
-	finally:
-		s.close()
+		pass
+	# 2) fallback: helper script shipped with the package
+	if not ips:
+		try:
+			out = os.popen("/usr/share/nextwebif/lan-ip 2>/dev/null").read()
+			ips = [l.strip() for l in out.splitlines() if l.strip()]
+		except Exception:
+			pass
+	# 3) last resort: address of the default route
+	if not ips:
+		s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+		try:
+			s.connect(("192.168.255.255", 1))  # no packet is sent
+			ips = [s.getsockname()[0]]
+		except Exception:
+			pass
+		finally:
+			s.close()
+	return ips or ["IP-der-Box"]
 
 
 def _running():
@@ -41,9 +68,9 @@ def _running():
 
 
 def main(session, **kwargs):
-	url = "http://%s:%d" % (_ip(), _port())
+	urls = "\n".join("http://%s:%d" % (ip, _port()) for ip in _ips())
 	state = "läuft" if _running() else "ist gestoppt"
-	text = "NextWebif %s.\n\nIm Browser öffnen:\n%s\n\nDienst jetzt neu starten?" % (state, url)
+	text = "NextWebif %s.\n\nIm Browser öffnen:\n%s\n\nDienst jetzt neu starten?" % (state, urls)
 
 	def cb(answer):
 		if answer:

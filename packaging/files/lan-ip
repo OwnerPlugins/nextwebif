@@ -1,0 +1,23 @@
+#!/bin/sh
+# Prints the receiver's LAN IPv4 addresses, one per line.
+# VPN, tunnel and container interfaces are skipped, so a box with an active
+# WireGuard/OpenVPN connection does not report its tunnel address.
+skip() {
+	case "$1" in
+		lo|tun*|tap*|wg*|ppp*|docker*|veth*|br-*|zt*|tailscale*|ipsec*|vti*|gre*|sit*|ip6tnl*) return 0 ;;
+	esac
+	return 1
+}
+if command -v ip >/dev/null 2>&1; then
+	ip -4 addr show 2>/dev/null | awk '
+		/^[0-9]+:/ { dev = $2; sub(":", "", dev); sub("@.*", "", dev) }
+		/^[ \t]+inet / { split($2, a, "/"); print dev, a[1] }'
+else
+	ifconfig 2>/dev/null | awk '
+		/^[^ \t]/ { dev = $1; sub(":", "", dev) }
+		/inet (addr:)?[0-9]/ { ip = $2; sub("addr:", "", ip); print dev, ip }'
+fi | while read -r dev addr; do
+	skip "$dev" && continue
+	case "$addr" in 127.*|169.254.*) continue ;; esac
+	echo "$addr"
+done

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- Correct address after install and in the plugin when a VPN (WireGuard/OpenVPN) is active: tunnel interfaces are ignored, all LAN addresses are shown
+- Installer restarts the GUI so the plugin shows up right away (`NO_GUI_RESTART=1` to skip)
+- Dashboard shows which tuners are busy (live, recording, streaming) and the tuner of the live picture
+
 ## 0.3.0
 - First-run setup with password (or explicit open mode), CSRF protection for all writes
 - GitHub release builds, installer script, English README

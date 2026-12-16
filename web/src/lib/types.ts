@@ -38,6 +38,14 @@ export interface Signal {
 	ber: number;
 }
 
+export interface Tuner {
+	name: string;
+	type: string;
+	live?: string;
+	rec?: string;
+	stream?: string;
+}
+
 export interface DeviceInfo {
 	brand: string;
 	model: string;
@@ -47,7 +55,7 @@ export interface DeviceInfo {
 	kernel: string;
 	webif: string;
 	uptime: string;
-	tuners: { name: string; type: string }[] | null;
+	tuners: Tuner[] | null;
 	disks: { model: string; mount: string; capacity: string; free: string }[] | null;
 	ifaces: { name: string; ip: string; mac: string }[] | null;
 }

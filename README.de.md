@@ -56,6 +56,7 @@ Am einfachsten direkt auf der Box (SSH/Telnet):
 wget -qO- https://raw.githubusercontent.com/denuemaster/nextwebif/main/packaging/install.sh | sh
 ```
 
+Der Installer startet danach die GUI neu, damit das Plugin erscheint (überspringen mit `... | NO_GUI_RESTART=1 sh`).
 Beim ersten Aufruf von `http://<box>:8090` legst du ein Passwort fest.
 
 Aus dem Quellcode:

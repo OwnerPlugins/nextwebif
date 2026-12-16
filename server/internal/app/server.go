@@ -137,6 +137,15 @@ func (s *Server) routes() {
 		v, err := s.E2.Info(c)
 		ok(w, v, err)
 	})
+	m.HandleFunc("GET /api/tuners", func(w http.ResponseWriter, r *http.Request) {
+		c, cancel := ctx(r)
+		defer cancel()
+		v, err := s.E2.Tuners(c)
+		if v == nil {
+			v = []enigma.Tuner{}
+		}
+		ok(w, v, err)
+	})
 	m.HandleFunc("GET /api/signal", func(w http.ResponseWriter, r *http.Request) {
 		c, cancel := ctx(r)
 		defer cancel()

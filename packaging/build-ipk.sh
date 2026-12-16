@@ -16,6 +16,8 @@ for a in armv7 arm64 mipsel; do
 	[ -f "bin/nextwebif-linux-$a" ] && cp "bin/nextwebif-linux-$a" "$W/data/usr/share/nextwebif/bin/"
 done
 cp packaging/files/nextwebif.init "$W/data/etc/init.d/nextwebif"
+cp packaging/files/lan-ip "$W/data/usr/share/nextwebif/lan-ip"
+chmod 755 "$W/data/usr/share/nextwebif/lan-ip"
 chmod 755 "$W/data/etc/init.d/nextwebif" "$W/data/usr/share/nextwebif/bin/"*
 cp plugin/NextWebif/*.py "$W/data/usr/lib/enigma2/python/Plugins/Extensions/NextWebif/"
 
@@ -49,10 +51,17 @@ rm -f /usr/share/nextwebif/bin/nextwebif-linux-*
 mkdir -p /etc/nextwebif
 command -v update-rc.d >/dev/null && update-rc.d nextwebif defaults 95 >/dev/null 2>&1
 /etc/init.d/nextwebif restart >/dev/null 2>&1
-IP=$(ip -4 route get 1 2>/dev/null | sed -n 's/.*src \([0-9.]*\).*/\1/p')
+# LAN addresses only – skip VPN/tunnel/container interfaces (tun, wg, tap …)
+IPS=$(/usr/share/nextwebif/lan-ip 2>/dev/null)
 echo ""
-echo "  NextWebif ist installiert:  http://${IP:-<IP-der-Box>}:8090"
-echo "  (Plugin-Menü: NextWebif zeigt die Adresse auch am TV an)"
+echo "  NextWebif ist installiert:"
+if [ -n "$IPS" ]; then
+	for ip in $IPS; do echo "    http://$ip:8090"; done
+else
+	echo "    http://<IP-der-Box>:8090"
+fi
+echo ""
+echo "  Damit der Eintrag im Plugin-Menü erscheint, ist ein GUI-Neustart nötig."
 echo ""
 exit 0
 EOF

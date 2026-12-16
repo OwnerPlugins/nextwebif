@@ -140,6 +140,26 @@ func (m *Mock) Info(ctx context.Context) (DeviceInfo, error) {
 	}, nil
 }
 
+func (m *Mock) Tuners(ctx context.Context) ([]Tuner, error) {
+	info, _ := m.Info(ctx)
+	st, _ := m.Status(ctx)
+	t := info.Tuners
+	if !st.Standby {
+		t[0].Live = st.ServiceName
+	}
+	m.mu.Lock()
+	now := time.Now().Unix()
+	i := 1
+	for _, tm := range m.timers {
+		if !tm.Disabled && !tm.Justplay && tm.Begin <= now && tm.End > now && i < len(t) {
+			t[i].Rec = tm.ServiceName
+			i++
+		}
+	}
+	m.mu.Unlock()
+	return t, nil
+}
+
 func (m *Mock) Signal(ctx context.Context) (Signal, error) {
 	s := int(time.Now().Unix() % 7)
 	return Signal{SNR: 86 + s, DB: fmt.Sprintf("%.1f dB", 13.2+float64(s)/10), AGC: 92, BER: 0}, nil

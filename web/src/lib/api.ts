@@ -1,6 +1,6 @@
 import type {
 	AppConfig, AppInfo, BackupInfo, Bouquet, BqEntry, BqFile, BqSummary, CatalogService, DeviceInfo,
-	EpgEvent, MovieList, Service, Setting, Signal, Status, Timer
+	EpgEvent, MovieList, Service, Setting, Signal, Status, Timer, Tuner
 } from './types';
 import { auth } from './state.svelte';
 
@@ -56,6 +56,7 @@ export const api = {
 	status: () => req<Status>('GET', '/status'),
 	info: () => req<DeviceInfo>('GET', '/info'),
 	signal: () => req<Signal>('GET', '/signal'),
+	tuners: () => req<Tuner[]>('GET', '/tuners'),
 	bouquets: (radio = false) => req<Bouquet[]>('GET', '/bouquets' + q({ radio: radio ? 1 : undefined })),
 	services: (ref: string) => req<Service[]>('GET', '/services' + q({ ref })),
 	zap: (ref: string) => req('POST', '/zap', { ref }),

@@ -195,9 +195,7 @@ func (o *OpenWebif) Info(ctx context.Context) (DeviceInfo, error) {
 		Webif: toString(info["webifver"]), Uptime: toString(info["uptime"]),
 		Transcoding: toBool(info["transcoding"]),
 	}
-	for _, t := range list(info, "tuners") {
-		d.Tuners = append(d.Tuners, Tuner{Name: toString(t["name"]), Type: toString(t["type"])})
-	}
+	d.Tuners = parseTuners(info)
 	for _, h := range list(info, "hdd") {
 		d.Disks = append(d.Disks, Disk{Model: toString(h["model"]), Mount: toString(h["mount"]),
 			Capacity: toString(h["capacity"]), Free: toString(h["free"])})
@@ -206,6 +204,47 @@ func (o *OpenWebif) Info(ctx context.Context) (DeviceInfo, error) {
 		d.Ifaces = append(d.Ifaces, Iface{Name: toString(i["name"]), IP: toString(i["ip"]), Mac: toString(i["mac"])})
 	}
 	return d, nil
+}
+
+// usage fields of /api/about can be a string or a list of strings
+func usage(v any) string {
+	switch t := v.(type) {
+	case []any:
+		var parts []string
+		for _, x := range t {
+			if s := strings.TrimSpace(toString(x)); s != "" {
+				parts = append(parts, s)
+			}
+		}
+		return strings.Join(parts, ", ")
+	default:
+		s := strings.TrimSpace(toString(v))
+		if s == "N/A" {
+			return ""
+		}
+		return s
+	}
+}
+
+func parseTuners(info map[string]any) []Tuner {
+	var out []Tuner
+	for _, t := range list(info, "tuners") {
+		out = append(out, Tuner{Name: toString(t["name"]), Type: toString(t["type"]),
+			Live: usage(t["live"]), Rec: usage(t["rec"]), Stream: usage(t["stream"])})
+	}
+	return out
+}
+
+func (o *OpenWebif) Tuners(ctx context.Context) ([]Tuner, error) {
+	m, err := o.getJSON(ctx, "/api/about", nil)
+	if err != nil {
+		return nil, err
+	}
+	info, _ := m["info"].(map[string]any)
+	if info == nil {
+		info = m
+	}
+	return parseTuners(info), nil
 }
 
 func (o *OpenWebif) Signal(ctx context.Context) (Signal, error) {
