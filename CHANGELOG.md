@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.4.2
+## 0.4.3
 - Tuner usage shows streams again (browser, VLC, other receivers) – also while the box is in standby
+- A running stream is no longer reported as a recording
 
 ## 0.4.1
 - **HLS playback for Safari, iPhone and iPad**: the live stream is cut into short segments on the box (no transcoding) and played by Apple's own player – fixes the picture appearing and disappearing after zapping. Player menu → Wiedergabe: Automatisch / HLS / MSE

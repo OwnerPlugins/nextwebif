@@ -65,9 +65,8 @@ class _Nav(object):
     def getCurrentlyPlayingServiceReference(self): return self.cur
     def getCurrentService(self): return _Svc()
     def getRecordings(self, simulate=False, kind=None):
-        if kind == 2:  # pNavigation.isStreaming
-            return [_Rec(9)]
-        return [1]
+        # one timer recording on tuner I (8) + one stream on tuner J (9)
+        return [_Rec(8), _Rec(9)]
     def playService(self, ref): self.cur = ref
 
 

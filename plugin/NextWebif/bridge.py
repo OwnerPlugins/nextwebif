@@ -137,7 +137,8 @@ def status(q):
 		"recording": False,
 	}
 	try:
-		st["recording"] = len(nav.getRecordings()) > 0
+		# streams are recordable services too – count real timer recordings only
+		st["recording"] = any(t.state == 2 and not t.justplay for t in nav.RecordTimer.timer_list)
 	except Exception:
 		pass
 	svc = nav.getCurrentService()
@@ -254,7 +255,8 @@ def tuners(q=None):
 		n = _tuner_number(fe) if fe else -1
 		if 0 <= n < len(out):
 			out[n]["live"] = _service_name(nav.getCurrentlyPlayingServiceReference())
-	# running recordings
+	# running recordings (timers) per tuner
+	timer_recs = {}
 	try:
 		for t in nav.RecordTimer.timer_list:
 			rs = getattr(t, "record_service", None)
@@ -264,39 +266,35 @@ def tuners(q=None):
 				if 0 <= n < len(out):
 					name = _clean(t.service_ref.getServiceName())
 					out[n]["rec"] = (out[n]["rec"] + ", " + name) if out[n]["rec"] else name
+					timer_recs[n] = timer_recs.get(n, 0) + 1
 	except Exception:
 		pass
-	# streams (browser, VLC, other boxes): enigma2 registers every stream
-	# client as a pseudo recording of type isStreaming
+	# streams (browser, VLC, other boxes): enigma2 runs every stream client as
+	# a recordable service. Everything in getRecordings() that is not a timer
+	# recording is a stream – the same way OpenWebif counts them.
 	try:
 		names = []
-		from enigma import eStreamServer
-		for c in eStreamServer.getInstance().getConnectedClients() or []:
-			name = _service_name(_s(c[1])) if len(c) > 1 and c[1] else ""
-			if name and name not in names:
-				names.append(name)
+		try:
+			from enigma import eStreamServer
+			for c in eStreamServer.getInstance().getConnectedClients() or []:
+				name = _service_name(_s(c[1])) if len(c) > 1 and c[1] else ""
+				if name and name not in names:
+					names.append(name)
+		except Exception:
+			pass
 		label = ", ".join(names) or "Stream"
-		for rs in _streaming_services(nav):
-			fe = rs.frontendInfo()
+		for rs in nav.getRecordings() or []:
+			fe = rs.frontendInfo() if hasattr(rs, "frontendInfo") else None
 			n = _tuner_number(fe) if fe else -1
-			if 0 <= n < len(out) and not out[n]["stream"]:
-				# with one channel streamed the name is exact, with several we
-				# show all names on every streaming tuner
-				out[n]["stream"] = label
+			if not 0 <= n < len(out):
+				continue
+			if timer_recs.get(n, 0) > 0:
+				timer_recs[n] -= 1
+				continue
+			out[n]["stream"] = label
 	except Exception:
 		pass
 	return out
-
-
-def _streaming_services(nav):
-	from enigma import pNavigation
-	kind = getattr(pNavigation, "isStreaming", None)
-	if kind is None:
-		return []
-	try:
-		return nav.getRecordings(False, kind) or []
-	except TypeError:
-		return []
 
 
 def info(q):
