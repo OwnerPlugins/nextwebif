@@ -22,6 +22,7 @@ func (s *Server) streamRoutes() {
 	s.mux.HandleFunc("GET /api/file", s.handleFile)
 	s.mux.HandleFunc("GET /api/m3u", s.handleM3U)
 	s.mux.HandleFunc("GET /api/picon", s.handlePicon)
+	s.hlsRoutes()
 }
 
 // recordingPath extracts the file of a recording reference

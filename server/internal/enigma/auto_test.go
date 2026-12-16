@@ -2,10 +2,12 @@ package enigma
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/denuemaster/nextwebif/server/internal/bouquet"
 )
@@ -24,6 +26,10 @@ func fakeBridge(t *testing.T) string {
 		w.Write([]byte(`{"ok":false,"internal":true,"error":"AttributeError: x"}`))
 	})
 	mux.HandleFunc("/zap", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"ok":false,"error":"Timer-Konflikt"}`)) })
+	mux.HandleFunc("/epg/now", func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(1500 * time.Millisecond) // enigma2 main thread busy
+		w.Write([]byte(`{"ok":true,"data":[]}`))
+	})
 	mux.HandleFunc("/volume", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"ok":true,"data":true}`)) })
 	srv := &http.Server{Handler: mux}
 	go srv.Serve(ln)
@@ -52,6 +58,17 @@ func TestAutoFallback(t *testing.T) {
 	}
 	if err := a.Volume(ctx, "up"); err != nil {
 		t.Fatal(err)
+	}
+
+	// busy enigma2: timeout → ErrBusy, no fallback, bridge stays up
+	c1, cancel := context.WithTimeout(ctx, 300*time.Millisecond)
+	_, err = a.EPGNow(c1, "x")
+	cancel()
+	if !errors.Is(err, ErrBusy) {
+		t.Fatalf("busy: %v", err)
+	}
+	if a.Name() != "bridge" {
+		t.Fatal("bridge marked down after a timeout")
 	}
 
 	// no bridge at all → fallback for everything

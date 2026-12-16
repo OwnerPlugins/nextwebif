@@ -108,6 +108,8 @@ export const api = {
 
 export const urls = {
 	stream: (ref: string, mode = 'auto', audio = 0) => '/api/stream' + q({ ref, mode, audio: audio || undefined }),
+	hls: (sid: string, ref: string, mode = 'auto', audio = 0) =>
+		`/api/hls/${sid}/index.m3u8` + q({ ref, mode, audio: audio || undefined }),
 	picon: (ref: string, name = '') => '/api/picon' + q({ ref, name }),
 	screenshot: (mode = 'all', w = 1280) => '/api/screenshot' + q({ mode, w, t: Date.now() }),
 	m3u: (ref: string, name: string) => '/api/m3u' + q({ ref, name }),

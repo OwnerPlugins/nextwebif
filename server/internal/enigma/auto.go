@@ -35,7 +35,7 @@ func (a *Auto) bridgeUp(ctx context.Context) bool {
 		return up
 	}
 	a.mu.Unlock()
-	c, cancel := context.WithTimeout(ctx, 2*time.Second)
+	c, cancel := context.WithTimeout(ctx, 4*time.Second)
 	err := a.Bridge.Ping(c)
 	cancel()
 	a.mu.Lock()

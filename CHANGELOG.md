@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+- **HLS playback for Safari, iPhone and iPad**: the live stream is cut into short segments on the box (no transcoding) and played by Apple's own player – fixes the picture appearing and disappearing after zapping. Player menu → Wiedergabe: Automatisch / HLS / MSE
+- MSE player (Chrome, Firefox) is calmer: no more seeking inside the buffer, gentler live sync
+- Standby: no more false "no connection to enigma2" – a busy enigma2 (EPG import etc.) is tolerated, the status recovers reliably once the box answers again
+
 ## 0.4.0
 - **Native enigma2 bridge**: the NextWebif plugin now talks to enigma2 directly (status, channel lists, EPG, zapping, remote keys, volume, power, timers, recordings, all `config.*` settings, tuner usage, signal). OpenWebif is no longer required
 - Automatic fallback: if the bridge is not running yet or an enigma2 API is missing on an image, NextWebif uses OpenWebif for that call

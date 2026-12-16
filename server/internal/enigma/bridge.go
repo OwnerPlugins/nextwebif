@@ -78,6 +78,12 @@ func (b *Bridge) call(ctx context.Context, method, path string, q url.Values, bo
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := b.client.Do(req)
 	if err != nil {
+		if isTimeout(err) {
+			// the bridge is listening but enigma2's main thread is busy (EPG
+			// import, standby tasks …) – OpenWebif lives in the same thread,
+			// so falling back would not help
+			return ErrBusy
+		}
 		return transportError{err}
 	}
 	defer resp.Body.Close()
@@ -108,11 +114,26 @@ func (b *Bridge) post(ctx context.Context, path string, body any) error {
 }
 
 // Ping checks that the plugin is up.
+// ErrBusy: enigma2 did not answer in time.
+var ErrBusy = errors.New("enigma2 ist gerade beschäftigt und antwortet nicht")
+
+func isTimeout(err error) bool {
+	if errors.Is(err, context.DeadlineExceeded) {
+		return true
+	}
+	var ne net.Error
+	return errors.As(err, &ne) && ne.Timeout()
+}
+
 func (b *Bridge) Ping(ctx context.Context) error {
 	if _, err := os.Stat(b.Socket); err != nil {
 		return transportError{err}
 	}
-	return b.get(ctx, "/ping", nil, nil)
+	err := b.get(ctx, "/ping", nil, nil)
+	if errors.Is(err, ErrBusy) {
+		return nil // listening, just busy
+	}
+	return err
 }
 
 func (b *Bridge) Status(ctx context.Context) (s Status, err error) {

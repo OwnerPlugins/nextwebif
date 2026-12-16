@@ -33,6 +33,33 @@
 	let lastProgress = 0;
 	let retries = 0;
 	let firstStart = true;
+	// playback engine: native HLS (Safari, iPhone, iPad) or mpegts.js over MSE
+	let engineSel = $state(localStorage.getItem('nw.engine') ?? 'auto');
+	let usingHLS = $state(false);
+	let hlsSid = '';
+	let sidN = 0;
+	const sidBase = Math.random().toString(36).slice(2, 10);
+
+	const apple = (() => {
+		const ua = navigator.userAgent;
+		if (/iPhone|iPad|iPod/.test(ua)) return true;
+		if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true; // iPadOS
+		return /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+	})();
+	function nativeHLS() {
+		return !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+	}
+	function wantHLS() {
+		if (!player.live) return false; // recordings: seekable file via MSE
+		if (engineSel === 'hls') return nativeHLS();
+		if (engineSel === 'mse') return false;
+		return apple && nativeHLS();
+	}
+	const engines = [
+		{ id: 'auto', label: 'Automatisch', hint: 'HLS in Safari und auf iPhone/iPad, sonst MSE' },
+		{ id: 'hls', label: 'HLS (nativ)', hint: 'Apple-Wiedergabe, sehr stabil, ~4 s Verzögerung' },
+		{ id: 'mse', label: 'MSE (mpegts.js)', hint: 'Geringe Verzögerung, für Chrome/Firefox' }
+	];
 
 	const modes = [
 		{ id: 'auto', label: 'Automatisch', hint: 'Einstellung von NextWebif, bei Problemen wird gewechselt' },
@@ -55,9 +82,23 @@
 		return (mpegtsMod ??= (await import('mpegts.js')).default);
 	}
 
+	function endHLS() {
+		if (!hlsSid) return;
+		const sid = hlsSid;
+		hlsSid = '';
+		fetch(`/api/hls/${sid}`, { method: 'DELETE', headers: { 'X-NextWebif': '1' }, keepalive: true }).catch(() => {});
+	}
+
 	function destroy() {
 		clearInterval(watchdog);
 		watchdog = undefined;
+		if (usingHLS && video) {
+			video.pause();
+			video.removeAttribute('src');
+			video.load();
+		}
+		usingHLS = false;
+		endHLS();
 		if (engine) {
 			const e = engine;
 			engine = null;
@@ -72,7 +113,7 @@
 		}
 	}
 
-	async function start() {
+	async function start(): Promise<void> {
 		const my = ++token;
 		destroy();
 		error = '';
@@ -81,6 +122,7 @@
 		phase = 'loading';
 		gen++;
 		await tick();
+		if (wantHLS()) return startHLS(my);
 		const mpegts = await lib();
 		if (my !== token || !video) return;
 
@@ -99,9 +141,9 @@
 				lazyLoad: false,
 				// change playbackRate instead of seeking – seeking makes Safari drop the picture
 				liveSync: player.live,
-				liveSyncMaxLatency: 3,
-				liveSyncTargetLatency: 1.5,
-				liveSyncPlaybackRate: 1.1,
+				liveSyncMaxLatency: 6,
+				liveSyncTargetLatency: 3,
+				liveSyncPlaybackRate: 1.05,
 				autoCleanupSourceBuffer: true,
 				autoCleanupMaxBackwardDuration: 30,
 				autoCleanupMinBackwardDuration: 15
@@ -118,7 +160,7 @@
 			if (mi.videoCodec) p.push(mi.videoCodec.split('.')[0].replace('avc1', 'H.264').replace(/hvc1|hev1/, 'HEVC'));
 			if (mi.width) p.push(`${mi.height}p`);
 			if (mi.audioCodec) p.push(mi.audioCodec.replace('mp4a.40.2', 'AAC').replace('mp4a.40.5', 'HE-AAC').replace('mp4a.69', 'MP3').replace('mp4a.6B', 'MP2').replace('ac-3', 'AC3'));
-			info = p.join(' · ');
+			info = p.join(' · ') + (player.live ? ' · MSE' : '');
 		});
 		e.load();
 		try {
@@ -139,7 +181,54 @@
 		watchdog = setInterval(() => check(my), 1000);
 	}
 
-	function onError(all: string, msg: string) {
+	async function startHLS(my: number): Promise<void> {
+		const m = effectiveMode();
+		hlsSid = `${sidBase}-${++sidN}`;
+		const src = urls.hls(hlsSid, player.ref, m, audio);
+		// the first playlist request waits until two segments are ready – doing it
+		// here gives a clear error message instead of an opaque MediaError
+		try {
+			const r = await fetch(src, { cache: 'no-store' });
+			if (my !== token) return;
+			if (!r.ok) {
+				const t = (await r.text()).trim();
+				return onError(`Network ${r.status} ${t}`, t || `HTTP ${r.status}`);
+			}
+		} catch (err) {
+			if (my !== token) return;
+			return onError('Network', String(err));
+		}
+		if (my !== token || !video) return;
+		usingHLS = true;
+		const v = video;
+		v.onerror = () => {
+			if (my !== token) return;
+			const c = v.error?.code ?? 0;
+			// 3 = decode, 4 = format not supported
+			onError(c >= 3 ? `MediaError decode ${c}` : `Network media ${c}`, v.error?.message || 'Wiedergabefehler');
+		};
+		v.onloadedmetadata = () => {
+			if (my === token && v.videoHeight) info = `${v.videoHeight}p · HLS`;
+		};
+		v.src = src;
+		try {
+			await v.play();
+		} catch {
+			if (my !== token) return;
+			player.muted = true;
+			v.muted = true;
+			try {
+				await v.play();
+			} catch {
+				/* needs a tap */
+			}
+		}
+		lastProgress = performance.now();
+		lastTime = 0;
+		watchdog = setInterval(() => check(my), 1000);
+	}
+
+	function onError(all: string, msg: string): void | Promise<void> {
 		const m = effectiveMode();
 		const codec = /codec|unsupported|MediaMSE|MediaError|decode/i.test(all);
 		// automatic fallback: original stream fails (MP2/AC3 audio, HEVC …) → box transcoder → ffmpeg
@@ -179,16 +268,24 @@
 			return;
 		}
 		const stalled = now - lastProgress;
-		if (stalled > 1500 && v.buffered.length) {
+		// MSE only: if playback sits outside the buffered range (a gap after a
+		// discontinuity), jump in once. Never seek inside the buffer – Safari
+		// and Chrome briefly drop the picture on every seek.
+		if (!usingHLS && stalled > 2500 && v.buffered.length) {
 			const end = v.buffered.end(v.buffered.length - 1);
 			const startB = v.buffered.start(0);
-			if (v.currentTime < startB || v.currentTime > end || end - v.currentTime > 4) {
-				v.currentTime = Math.max(startB, end - 1);
+			let inside = false;
+			for (let i = 0; i < v.buffered.length; i++) {
+				if (v.currentTime >= v.buffered.start(i) - 0.1 && v.currentTime <= v.buffered.end(i)) inside = true;
+			}
+			if (!inside && end - startB > 1) {
+				v.currentTime = Math.max(startB, end - 2);
 				v.play().catch(() => {});
+				lastProgress = now;
 			}
 		}
-		if (stalled > 1200 && phase === 'playing') buffering = true;
-		if (stalled > 12000 && retries < 3) {
+		if (stalled > 1500 && phase === 'playing') buffering = true;
+		if (stalled > 15000 && retries < 3) {
 			retries++;
 			start();
 		}
@@ -221,6 +318,13 @@
 			} else if (!engine && player.ref) start();
 		});
 	});
+
+	function setEngine(e: string) {
+		engineSel = e;
+		localStorage.setItem('nw.engine', e);
+		menu = false;
+		start();
+	}
 
 	function setMode(m: string) {
 		mode = m;
@@ -436,6 +540,17 @@
 									</button>
 								{/if}
 							{/each}
+							{#if player.live}
+								<div class="mh">Wiedergabe</div>
+								{#each engines as en}
+									{#if en.id !== 'hls' || nativeHLS()}
+										<button class:on={engineSel === en.id} onclick={() => setEngine(en.id)}>
+											<span class="ck">{engineSel === en.id ? '✓' : ''}</span>
+											<span><b>{en.label}</b><small>{en.hint}</small></span>
+										</button>
+									{/if}
+								{/each}
+							{/if}
 							<div class="mh">Tonspur</div>
 							<div class="tracks">
 								{#each [0, 1, 2, 3] as a}

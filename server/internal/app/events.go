@@ -57,7 +57,7 @@ func (h *Hub) broadcast(event string, v any, force bool) {
 func (h *Hub) loop() {
 	tick := time.NewTicker(2 * time.Second)
 	defer tick.Stop()
-	n := 0
+	n, fails := 0, 0
 	for {
 		h.mu.Lock()
 		if len(h.clients) == 0 {
@@ -68,13 +68,29 @@ func (h *Hub) loop() {
 		}
 		h.mu.Unlock()
 
-		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
-		if st, err := h.e2.Status(ctx); err == nil {
-			h.broadcast("status", st, false)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		st, err := h.e2.Status(ctx)
+		if err == nil {
+			// back online: forget the offline state, otherwise a status that did
+			// not change would be deduplicated and the UI stayed "offline"
+			h.mu.Lock()
+			wasOffline := h.last["offline"] != ""
+			delete(h.last, "offline")
+			h.mu.Unlock()
+			h.broadcast("status", st, wasOffline || fails > 0)
+			fails = 0
 		} else {
-			h.broadcast("offline", map[string]string{"error": err.Error()}, false)
+			fails++
+			// enigma2 is single threaded: in standby it is regularly busy for a
+			// few seconds (EPG import, AutoTimer, …). Only report a real outage.
+			if fails >= 3 {
+				h.mu.Lock()
+				delete(h.last, "status")
+				h.mu.Unlock()
+				h.broadcast("offline", map[string]string{"error": "Receiver antwortet nicht (" + err.Error() + ")"}, false)
+			}
 		}
-		if n%2 == 0 {
+		if err == nil && n%2 == 0 {
 			if sig, err := h.e2.Signal(ctx); err == nil {
 				h.broadcast("signal", sig, false)
 			}
