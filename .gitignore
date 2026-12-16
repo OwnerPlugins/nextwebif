@@ -6,3 +6,5 @@ server/internal/app/dist/*
 !server/internal/app/dist/.gitkeep
 .DS_Store
 *.tgz
+__pycache__/
+*.pyc
