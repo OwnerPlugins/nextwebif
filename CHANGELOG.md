@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.5
+- New app icon: plugin icon in the enigma2 plugin browser, favicon, home-screen icon for iPhone/iPad
+
 ## 0.4.4
 - Tuner usage shows streams again (browser, VLC, other receivers) – also while the box is in standby
 - A running stream is no longer reported as a recording

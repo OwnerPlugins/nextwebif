@@ -104,7 +104,7 @@
 {#if auth.setup}
 	<div class="login">
 		<form onsubmit={setup}>
-			<div class="appicon big"><Tv size={30} strokeWidth={2} /></div>
+			<img class="appicon big" src="/favicon.svg" alt="" />
 			<h1>Willkommen bei NextWebif</h1>
 			<p class="muted">Lege ein Passwort fest. Ohne Passwort kann jedes Gerät in deinem Netzwerk den Receiver steuern und Senderlisten ändern.</p>
 			{#if !openMode}
@@ -129,7 +129,7 @@
 {:else if auth.needed}
 	<div class="login">
 		<form onsubmit={login}>
-			<div class="appicon big"><Tv size={30} strokeWidth={2} /></div>
+			<img class="appicon big" src="/favicon.svg" alt="" />
 			<h1>NextWebif</h1>
 			<p class="muted">Gib das Passwort ein, um den Receiver zu steuern.</p>
 			<div class="search">
@@ -143,7 +143,7 @@
 {:else}
 	<aside class="sidebar">
 		<a href="/" class="brand">
-			<div class="appicon"><Tv size={17} strokeWidth={2.2} /></div>
+			<img class="appicon" src="/favicon.svg" alt="" />
 			<div class="grow">
 				<b>NextWebif</b>
 				<div class="tiny dim ellipsis">{live.app?.mock ? 'Demo' : 'Vu+ · OpenATV'}</div>
@@ -244,11 +244,8 @@
 	.appicon {
 		width: 30px;
 		height: 30px;
-		border-radius: 8px;
-		background: var(--accent);
-		color: #fff;
-		display: grid;
-		place-items: center;
+		border-radius: 7px;
+		display: block;
 		flex: none;
 	}
 	.appicon.big {

@@ -19,7 +19,7 @@ cp packaging/files/nextwebif.init "$W/data/etc/init.d/nextwebif"
 cp packaging/files/lan-ip "$W/data/usr/share/nextwebif/lan-ip"
 chmod 755 "$W/data/usr/share/nextwebif/lan-ip"
 chmod 755 "$W/data/etc/init.d/nextwebif" "$W/data/usr/share/nextwebif/bin/"*
-cp plugin/NextWebif/*.py "$W/data/usr/lib/enigma2/python/Plugins/Extensions/NextWebif/"
+cp plugin/NextWebif/*.py plugin/NextWebif/*.png "$W/data/usr/lib/enigma2/python/Plugins/Extensions/NextWebif/"
 
 SIZE=$(du -sk "$W/data" | cut -f1)
 cat > "$W/control/control" <<EOF

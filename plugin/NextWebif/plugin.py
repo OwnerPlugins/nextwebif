@@ -94,5 +94,6 @@ def Plugins(**kwargs):
 		name="NextWebif",
 		description="Modernes Webinterface – Adresse anzeigen & neu starten",
 		where=[PluginDescriptor.WHERE_PLUGINMENU, PluginDescriptor.WHERE_EXTENSIONSMENU],
+		icon="plugin.png",
 		fnc=main,
 	)]
