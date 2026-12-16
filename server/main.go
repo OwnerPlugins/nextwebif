@@ -23,6 +23,7 @@ func main() {
 	mock := flag.Bool("mock", false, "demo mode with a simulated receiver")
 	owif := flag.String("openwebif", "", "OpenWebif base URL, e.g. http://192.168.1.40")
 	settings := flag.String("settings", "", "enigma2 settings directory (bouquets, lamedb)")
+	backend := flag.String("backend", "", "auto | bridge | openwebif")
 	remux := flag.Bool("remux", false, "run only the external ffmpeg remux service (for Docker)")
 	flag.Parse()
 
@@ -51,6 +52,9 @@ func main() {
 	if *mock {
 		cfg.Mock = true
 	}
+	if *backend != "" {
+		cfg.Backend = *backend
+	}
 
 	var e2 enigma.Adapter
 	var store *bouquet.Store
@@ -75,7 +79,14 @@ func main() {
 		if err != nil {
 			log.Fatalf("openwebif: %v", err)
 		}
-		e2 = ow
+		switch cfg.Backend {
+		case "openwebif":
+			e2 = ow
+		case "bridge":
+			e2 = enigma.NewAuto(enigma.NewBridge(cfg.BridgeSocket), nil)
+		default:
+			e2 = enigma.NewAuto(enigma.NewBridge(cfg.BridgeSocket), ow)
+		}
 		if !store.Available() {
 			log.Printf("Hinweis: %s enthält keine bouquets.tv – Bouquet-Editor deaktiviert", cfg.SettingsDir)
 		}

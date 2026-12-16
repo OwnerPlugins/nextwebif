@@ -86,9 +86,9 @@ packaging/             ipk-Build, Init-Skript, SSH-Installer
 docker/                externer Remux-/Transcoding-Dienst (nextwebif -remux)
 ```
 
-Steuerung, EPG und Timer laufen aktuell über die lokale OpenWebif-JSON-API, die bei jedem OpenATV-Image dabei ist.
+Steuerung, EPG und Timer laufen über die eigene Bridge im enigma2-Plugin (Unix-Socket `/var/run/nextwebif-bridge.sock`).
 Bouquets, Streams, Picons und Aufnahmen bedient NextWebif selbst.
-Der nächste Schritt wäre eine eigene kleine Python-Bridge in enigma2, damit OpenWebif ganz wegfallen kann (die Adapter-Schnittstelle ist dafür vorbereitet).
+Seit 0.4.0 spricht NextWebif über ein eigenes enigma2-Plugin (Bridge) direkt mit dem Receiver. OpenWebif wird nicht mehr gebraucht und dient nur noch als Ausweichlösung.
 
 ## Tests
 

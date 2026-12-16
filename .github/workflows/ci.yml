@@ -21,5 +21,7 @@ jobs:
         run: make web
       - name: Go tests
         run: cd server && go vet ./... && go test ./...
+      - name: enigma2 bridge (with fake enigma2 modules)
+        run: pip install twisted && python3 plugin/tests/test_bridge.py
       - name: Svelte check
         run: cd web && npm run check

@@ -73,7 +73,7 @@ The plugin menu entry **NextWebif** on the TV shows the address as well.
 |---|---|
 | Images | OpenATV (tested: 8.0). Others that ship OpenWebif (OpenPLi, OpenViX, OpenBH …) should work but are untested |
 | CPUs | ARMv7 (most 4K boxes), ARM64, MIPS. The package picks the right binary |
-| Requires | OpenWebif (used internally for control, EPG and timers) |
+| Requires | Nothing else. NextWebif talks to enigma2 through its own plugin (bridge). If OpenWebif is installed it is used as a fallback |
 | Not supported | DreamOS (Dreambox One/Two/Seven) |
 
 ## Development
@@ -96,7 +96,7 @@ server/            Go backend (standard library only)
   internal/bouquet/  lamedb/lamedb5 parser, bouquet read/write, backups
   internal/app/      HTTP API, SSE, stream proxy, ffmpeg, picons, auth, embedded UI
 web/               SvelteKit + Svelte 5 single-page app
-plugin/            enigma2 plugin (shows the address, restarts the service)
+plugin/            enigma2 plugin: JSON bridge into enigma2 (Unix socket) + menu entry
 packaging/         ipk build, init script, installers
 docker/            optional external remux/transcode service (nextwebif -remux)
 ```
@@ -105,7 +105,6 @@ Releases are built by GitHub Actions when a tag like `v0.3.0` is pushed.
 
 ## Roadmap
 
-- Native enigma2 bridge so that OpenWebif is no longer required
 - HLS output for AirPlay / Chromecast
 - Multi-room: several boxes in one interface
 - Translations (UI is German for now)

@@ -170,6 +170,7 @@ export interface StreamConfig {
 }
 
 export interface AppConfig {
+	backend: 'auto' | 'bridge' | 'openwebif';
 	openwebifUrl: string;
 	openwebifUser: string;
 	openwebifPassword: string;

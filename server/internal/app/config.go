@@ -27,8 +27,11 @@ type StreamConfig struct {
 }
 
 type Config struct {
-	Listen            string   `json:"listen"`
-	Mock              bool     `json:"mock"`
+	Listen string `json:"listen"`
+	Mock   bool   `json:"mock"`
+	// Backend: "auto" (bridge, falls back to OpenWebif), "bridge" or "openwebif"
+	Backend           string   `json:"backend"`
+	BridgeSocket      string   `json:"bridgeSocket"`
 	OpenWebifURL      string   `json:"openwebifUrl"`
 	OpenWebifUser     string   `json:"openwebifUser"`
 	OpenWebifPassword string   `json:"openwebifPassword,omitempty"`
@@ -51,6 +54,7 @@ type Config struct {
 func DefaultConfig() *Config {
 	return &Config{
 		Listen:       ":8090",
+		Backend:      "auto",
 		OpenWebifURL: "http://127.0.0.1",
 		SettingsDir:  "/etc/enigma2",
 		BackupDir:    "/etc/nextwebif/backups",

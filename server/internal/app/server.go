@@ -385,6 +385,7 @@ func (s *Server) handleApp(w http.ResponseWriter, r *http.Request) {
 }
 
 type configView struct {
+	Backend           string       `json:"backend"`
 	OpenWebifURL      string       `json:"openwebifUrl"`
 	OpenWebifUser     string       `json:"openwebifUser"`
 	OpenWebifPassword string       `json:"openwebifPassword"`
@@ -400,7 +401,7 @@ type configView struct {
 func (s *Server) handleConfigGet(w http.ResponseWriter, r *http.Request) {
 	c := s.Cfg
 	writeJSON(w, 200, configView{
-		OpenWebifURL: c.OpenWebifURL, OpenWebifUser: c.OpenWebifUser, SettingsDir: c.SettingsDir, BackupDir: c.BackupDir,
+		Backend: c.Backend, OpenWebifURL: c.OpenWebifURL, OpenWebifUser: c.OpenWebifUser, SettingsDir: c.SettingsDir, BackupDir: c.BackupDir,
 		PiconDirs: c.PiconDirs, AutoReload: c.AutoReload, PasswordSet: c.Password != "", Stream: c.Stream,
 	})
 }
@@ -416,6 +417,10 @@ func (s *Server) handleConfigPut(w http.ResponseWriter, r *http.Request) {
 	c := s.Cfg
 	c.mu.Lock()
 	c.OpenWebifURL, c.OpenWebifUser = v.OpenWebifURL, v.OpenWebifUser
+	switch v.Backend {
+	case "auto", "bridge", "openwebif":
+		c.Backend = v.Backend
+	}
 	if v.OpenWebifPassword != "" {
 		c.OpenWebifPassword = v.OpenWebifPassword
 	}

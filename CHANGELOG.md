@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- **Native enigma2 bridge**: the NextWebif plugin now talks to enigma2 directly (status, channel lists, EPG, zapping, remote keys, volume, power, timers, recordings, all `config.*` settings, tuner usage, signal). OpenWebif is no longer required
+- Automatic fallback: if the bridge is not running yet or an enigma2 API is missing on an image, NextWebif uses OpenWebif for that call
+- Settings → Verbindung: choose Automatisch / Nur Bridge / Nur OpenWebif, shows the active backend
+
 ## 0.3.1
 - Correct address after install and in the plugin when a VPN (WireGuard/OpenVPN) is active: tunnel interfaces are ignored, all LAN addresses are shown
 - Installer restarts the GUI so the plugin shows up right away (`NO_GUI_RESTART=1` to skip)

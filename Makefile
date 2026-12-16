@@ -1,5 +1,5 @@
 # NextWebif build
-VERSION ?= 0.3.1
+VERSION ?= 0.4.0
 LDFLAGS  = -s -w -X github.com/denuemaster/nextwebif/server/internal/app.Version=$(VERSION)
 DIST     = server/internal/app/dist
 GOBUILD  = cd server && CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)"
@@ -39,6 +39,7 @@ ipk: web binaries
 
 test:
 	cd server && go test ./...
+	python3 plugin/tests/test_bridge.py
 	cd web && npm run check
 
 clean:

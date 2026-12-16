@@ -79,8 +79,18 @@ def main(session, **kwargs):
 	session.openWithCallback(cb, MessageBox, text, MessageBox.TYPE_YESNO, default=False)
 
 
+def sessionstart(reason, session=None, **kwargs):
+	# start the JSON bridge for the NextWebif server (Unix socket, root only)
+	if reason == 0 and session is not None:
+		try:
+			from . import bridge
+		except Exception:
+			from Plugins.Extensions.NextWebif import bridge
+		bridge.start(session)
+
+
 def Plugins(**kwargs):
-	return [PluginDescriptor(
+	return [PluginDescriptor(where=PluginDescriptor.WHERE_SESSIONSTART, fnc=sessionstart), PluginDescriptor(
 		name="NextWebif",
 		description="Modernes Webinterface – Adresse anzeigen & neu starten",
 		where=[PluginDescriptor.WHERE_PLUGINMENU, PluginDescriptor.WHERE_EXTENSIONSMENU],

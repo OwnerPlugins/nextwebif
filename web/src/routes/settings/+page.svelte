@@ -150,7 +150,14 @@
 			{:else if cfg && tab === 'conn'}
 				<section class="panel sec">
 					<h2>Verbindung zu enigma2</h2>
-					<p class="muted small">Läuft NextWebif auf der Box, bleibt hier <code>http://127.0.0.1</code>. Änderungen an Verbindung und Pfaden gelten nach einem Neustart von NextWebif.</p>
+					<p class="muted small">Aktiv: <b>{live.app?.adapter === 'bridge' ? 'NextWebif-Bridge (direkt in enigma2)' : live.app?.adapter === 'openwebif' ? 'OpenWebif' : live.app?.adapter}</b></p>
+					<div class="seg" style="margin:6px 0 4px">
+						<button class:on={cfg.backend === 'auto'} onclick={() => cfg && (cfg.backend = 'auto')}>Automatisch</button>
+						<button class:on={cfg.backend === 'bridge'} onclick={() => cfg && (cfg.backend = 'bridge')}>Nur Bridge</button>
+						<button class:on={cfg.backend === 'openwebif'} onclick={() => cfg && (cfg.backend = 'openwebif')}>Nur OpenWebif</button>
+					</div>
+					<p class="tiny dim">„Automatisch“ nutzt die eingebaute Bridge und weicht auf OpenWebif aus, falls sie nicht läuft oder etwas nicht unterstützt. Wirkt nach einem Neustart von NextWebif.</p>
+					<p class="muted small" style="margin-top:14px">OpenWebif (nur als Ausweichlösung nötig): Läuft NextWebif auf der Box, bleibt hier <code>http://127.0.0.1</code>. Änderungen gelten nach einem Neustart von NextWebif.</p>
 					<div class="form">
 						<label class="field span">OpenWebif-Adresse <input class="input mono" bind:value={cfg.openwebifUrl} /></label>
 						<label class="field">Benutzer <input class="input" autocomplete="off" bind:value={cfg.openwebifUser} /></label>
