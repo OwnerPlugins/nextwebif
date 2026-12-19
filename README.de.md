@@ -18,6 +18,7 @@ Es läuft direkt auf dem Receiver (Port **8090**) parallel zum bestehenden OpenW
 | **Timer** | Liste nach Tagen, An/Aus, Löschen, manuelle Timer mit Wiederholung, Umschalt-Timer |
 | **Aufnahmen** | Kacheln oder Liste, im Browser abspielen, auf dem TV abspielen, Download, VLC, Löschen |
 | **Einstellungen** | Stream-Modus, Ports, ffmpeg, externer Transcoder, Picon-Ordner, Passwortschutz und ein Experten-Editor für alle `config.*`-Werte von enigma2 |
+| **Pakete** | `.ipk` im Browser hochladen, wird im Hintergrund mit `opkg` installiert, mit Live-Ausgabe und Verlauf |
 
 Live-Updates kommen per Server-Sent Events. Die Box wird nur abgefragt, solange ein Browser offen ist.
 

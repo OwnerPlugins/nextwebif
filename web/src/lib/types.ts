@@ -182,3 +182,12 @@ export interface AppConfig {
 	passwordSet: boolean;
 	stream: StreamConfig;
 }
+
+export interface PkgJob {
+	id: string;
+	file: string;
+	started: string;
+	state: 'running' | 'ok' | 'failed' | 'unknown';
+	exitCode?: number;
+	output?: string;
+}

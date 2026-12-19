@@ -37,6 +37,7 @@ NextWebif ships as **a single static binary** (Go, no runtime dependencies) with
   - Automatic backups, export and import.
 - **Timers & recordings**: repeating timers, zap timers, play recordings in the browser or on the TV, download.
 - **Settings**: stream options, picon folders, password, and an expert editor for every enigma2 `config.*` value.
+- **Packages**: upload an `.ipk` in the browser, it is installed with `opkg` in the background with live output.
 - **Secure by default**: on first start NextWebif asks for a password. Requests that change something are protected against CSRF.
 
 | Dashboard | EPG | Bouquet editor |

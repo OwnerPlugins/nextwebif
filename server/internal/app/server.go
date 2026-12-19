@@ -362,6 +362,7 @@ func (s *Server) routes() {
 
 	s.streamRoutes()
 	s.bouquetRoutes()
+	s.packageRoutes()
 	m.Handle("/", staticHandler())
 }
 

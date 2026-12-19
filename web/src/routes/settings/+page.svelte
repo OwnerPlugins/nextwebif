@@ -3,9 +3,10 @@
 	import { api } from '#lib/api';
 	import { live, toast, toastError } from '#lib/state.svelte';
 	import type { AppConfig, Setting } from '#lib/types';
-	import { MonitorPlay, Link, ShieldCheck, SlidersHorizontal, Search, Save, TriangleAlert, Check, Cpu, Server, Container, Zap, Info } from '@lucide/svelte';
+	import { MonitorPlay, Link, ShieldCheck, SlidersHorizontal, Search, Save, TriangleAlert, Check, Cpu, Server, Container, Zap, Info, Package } from '@lucide/svelte';
+	import Packages from './Packages.svelte';
 
-	let tab = $state<'stream' | 'conn' | 'expert' | 'about'>('stream');
+	let tab = $state<'stream' | 'conn' | 'expert' | 'pkg' | 'about'>('stream');
 	let cfg = $state<AppConfig | null>(null);
 	let piconText = $state('');
 	let newPassword = $state('');
@@ -110,6 +111,7 @@
 			<button class:on={tab === 'stream'} onclick={() => (tab = 'stream')}><MonitorPlay size={18} /> Streaming</button>
 			<button class:on={tab === 'conn'} onclick={() => (tab = 'conn')}><Link size={18} /> Verbindung &amp; Sicherheit</button>
 			<button class:on={tab === 'expert'} onclick={() => (tab = 'expert')}><SlidersHorizontal size={18} /> Receiver (Experte)</button>
+			<button class:on={tab === 'pkg'} onclick={() => (tab = 'pkg')}><Package size={18} /> Pakete</button>
 			<button class:on={tab === 'about'} onclick={() => (tab = 'about')}><Info size={18} /> Über</button>
 		</nav>
 
@@ -202,6 +204,8 @@
 						</div>
 					{/each}
 				</section>
+			{:else if tab === 'pkg'}
+				<Packages />
 			{:else if tab === 'about'}
 				<section class="panel sec">
 					<h2>NextWebif {live.app?.version}</h2>

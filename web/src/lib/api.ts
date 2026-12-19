@@ -1,6 +1,6 @@
 import type {
 	AppConfig, AppInfo, BackupInfo, Bouquet, BqEntry, BqFile, BqSummary, CatalogService, DeviceInfo,
-	EpgEvent, MovieList, Service, Setting, Signal, Status, Timer, Tuner
+	EpgEvent, MovieList, PkgJob, Service, Setting, Signal, Status, Timer, Tuner
 } from './types';
 import { auth } from './state.svelte';
 
@@ -63,6 +63,10 @@ export const api = {
 	key: (code: number, long = false) => req('POST', '/key', { code, long }),
 	volume: (action: string) => req('POST', '/volume', { action }),
 	power: (state: number) => req('POST', '/power', { state }),
+	packages: {
+		jobs: () => req<PkgJob[]>('GET', '/packages/jobs'),
+		job: (id: string) => req<PkgJob>('GET', '/packages/jobs/' + id)
+	},
 	message: (text: string, type = 1, timeout = 10) => req('POST', '/message', { text, type, timeout }),
 
 	epgNow: (bref: string) => req<EpgEvent[]>('GET', '/epg/now' + q({ bref })),

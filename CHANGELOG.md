@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+- **Install packages from the browser**: Einstellungen → Pakete. Drop an `.ipk`, it is installed with `opkg` in the background with live output, optional reinstall, history of the last installs and a GUI-restart button. Works for NextWebif updates too (the install survives NextWebif restarting itself)
+
 ## 0.4.5
 - New app icon: plugin icon in the enigma2 plugin browser, favicon, home-screen icon for iPhone/iPad
 

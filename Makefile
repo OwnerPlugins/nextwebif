@@ -1,5 +1,5 @@
 # NextWebif build
-VERSION ?= 0.4.5
+VERSION ?= 0.5.0
 LDFLAGS  = -s -w -X github.com/denuemaster/nextwebif/server/internal/app.Version=$(VERSION)
 DIST     = server/internal/app/dist
 GOBUILD  = cd server && CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)"
