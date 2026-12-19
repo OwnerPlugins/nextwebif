@@ -77,6 +77,16 @@ The plugin menu entry **NextWebif** on the TV shows the address as well.
 | Requires | Nothing else. NextWebif talks to enigma2 through its own plugin (bridge). If OpenWebif is installed it is used as a fallback |
 | Not supported | DreamOS (Dreambox One/Two/Seven) |
 
+## Replacing OpenWebif
+
+Apps such as vuplusTV, Kodi's Enigma2 client, dreamDroid or IPTV players talk to the web interface on port 80 (`/web/…` XML, `/api/…` JSON, `/file`, `/grab`, `/picon`). NextWebif answers these requests itself, from the native bridge – OpenWebif is not needed anymore.
+
+Turn it on under **Einstellungen → Verbindung & Sicherheit → Statt OpenWebif nutzen**. If OpenWebif is installed it is moved to port 8088 (the GUI restarts once) and NextWebif takes over port 80. NextWebif stays reachable on its own port 8090 as a fallback. Live streams still come straight from enigma2's stream server on port 8001/8002.
+
+Covered: device info, service and bouquet lists, EPG (now/next, service, bouquet, multi, search), current service, zapping, remote keys, volume, power, messages, signal, timers (list, add, add by event, change, toggle, delete), recordings (list, delete, stream, download), m3u playlists, screenshots and picons. If an app asks for something NextWebif does not know yet, it shows up in the same settings page – please open an issue with it.
+
+With a NextWebif password set, apps log in with HTTP basic auth: any user name (e.g. `root`) and the NextWebif password.
+
 ## Development
 
 Requirements: Go ≥ 1.22, Node ≥ 20.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- **Replaces OpenWebif**: NextWebif answers the OpenWebif interface that apps use (vuplusTV, Kodi Enigma2 client, dreamDroid, IPTV players): `/web/…` XML and `/api/…` JSON for device info, services, EPG, zapping, remote, volume, power, messages, signal, timers and recordings, plus m3u playlists, `/file`, `/grab` and `/picon`. Unknown requests are listed in the settings
+- **Port 80**: Einstellungen → Verbindung & Sicherheit → „Statt OpenWebif nutzen". Moves OpenWebif to port 8088 (if installed) and serves NextWebif on port 80; port 8090 keeps working as a fallback
+- Apps log in with HTTP basic auth (any user, NextWebif password) when a password is set
+
 ## 0.5.0
 - **Install packages from the browser**: Einstellungen → Pakete. Drop an `.ipk`, it is installed with `opkg` in the background with live output, optional reinstall, history of the last installs and a GUI-restart button. Works for NextWebif updates too (the install survives NextWebif restarting itself)
 

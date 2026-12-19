@@ -5,6 +5,7 @@
 	import type { AppConfig, Setting } from '#lib/types';
 	import { MonitorPlay, Link, ShieldCheck, SlidersHorizontal, Search, Save, TriangleAlert, Check, Cpu, Server, Container, Zap, Info, Package } from '@lucide/svelte';
 	import Packages from './Packages.svelte';
+	import Webif from './Webif.svelte';
 
 	let tab = $state<'stream' | 'conn' | 'expert' | 'pkg' | 'about'>('stream');
 	let cfg = $state<AppConfig | null>(null);
@@ -150,6 +151,7 @@
 					<div class="row foot"><span class="spacer"></span><button class="btn primary" disabled={saving} onclick={saveCfg}><Save size={16} /> Speichern</button></div>
 				</section>
 			{:else if cfg && tab === 'conn'}
+				<Webif />
 				<section class="panel sec">
 					<h2>Verbindung zu enigma2</h2>
 					<p class="muted small">Aktiv: <b>{live.app?.adapter === 'bridge' ? 'NextWebif-Bridge (direkt in enigma2)' : live.app?.adapter === 'openwebif' ? 'OpenWebif' : live.app?.adapter}</b></p>

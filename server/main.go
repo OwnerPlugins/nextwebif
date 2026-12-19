@@ -58,6 +58,7 @@ func main() {
 
 	var e2 enigma.Adapter
 	var store *bouquet.Store
+	var owAdapter *enigma.OpenWebif
 	if cfg.Mock {
 		dir := *settings
 		if dir == "" {
@@ -79,6 +80,7 @@ func main() {
 		if err != nil {
 			log.Fatalf("openwebif: %v", err)
 		}
+		owAdapter = ow
 		switch cfg.Backend {
 		case "openwebif":
 			e2 = ow
@@ -93,6 +95,10 @@ func main() {
 	}
 
 	srv := app.New(cfg, e2, store)
+	if owAdapter != nil {
+		srv.OW = owAdapter
+	}
+	srv.StartWebif()
 	hs := &http.Server{Addr: cfg.Listen, Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 
 	go func() {

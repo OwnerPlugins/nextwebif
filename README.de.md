@@ -32,6 +32,16 @@ Viele Sender senden ihren Ton als MP2 oder AC3, und das spielen nicht alle Brows
 - **HW-Transcoding**: Transcoding-Port 8002, falls die Box das kann
 - **Extern**: ein ffmpeg-Container, z. B. auf Proxmox (siehe `docker/`), mit vollem H.264-Transcoding für unterwegs
 
+## OpenWebif ersetzen
+
+Apps wie vuplusTV, Kodi (Enigma2-Client), dreamDroid oder IPTV-Player sprechen mit dem Webinterface auf Port 80 (`/web/…` als XML, `/api/…` als JSON, dazu `/file`, `/grab`, `/picon`). NextWebif beantwortet diese Anfragen selbst über die Bridge, OpenWebif wird dafür nicht mehr gebraucht.
+
+Einschalten unter **Einstellungen → Verbindung & Sicherheit → Statt OpenWebif nutzen**. Ist OpenWebif installiert, wird es auf Port 8088 verlegt (die Oberfläche der Box startet einmal neu) und NextWebif übernimmt Port 80. Auf seinem eigenen Port 8090 bleibt NextWebif zusätzlich erreichbar. Die Live-Streams kommen weiter direkt vom Stream-Server der Box (Port 8001/8002).
+
+Abgedeckt: Geräteinfo, Sender- und Bouquetlisten, EPG (Jetzt/Danach, Sender, Bouquet, Multi, Suche), aktueller Sender, Umschalten, Fernbedienung, Lautstärke, Power, Nachrichten, Signal, Timer (Liste, Anlegen, per EPG-Eintrag, Ändern, An/Aus, Löschen), Aufnahmen (Liste, Löschen, Streamen, Download), m3u-Playlisten, Screenshots und Picons. Fragt eine App nach etwas, das NextWebif noch nicht kennt, steht das auf derselben Einstellungsseite – gerne als Issue melden.
+
+Ist ein NextWebif-Passwort gesetzt, melden sich Apps per HTTP-Basic-Auth an: beliebiger Benutzer (z. B. `root`) und das NextWebif-Passwort.
+
 ## Entwicklung auf dem Mac
 
 Voraussetzungen: Go ≥ 1.22, Node ≥ 20 (`brew install go node`).

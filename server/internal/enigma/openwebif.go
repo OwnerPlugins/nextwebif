@@ -9,12 +9,14 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
 // OpenWebif talks to the OpenWebif JSON API (shipped with every OpenATV image).
 // On the box itself this is http://127.0.0.1.
 type OpenWebif struct {
+	mu       sync.RWMutex
 	Base     *url.URL
 	User     string
 	Password string
@@ -31,8 +33,27 @@ func NewOpenWebif(base, user, password string) (*OpenWebif, error) {
 
 func (o *OpenWebif) Name() string { return "openwebif" }
 
+func (o *OpenWebif) base() url.URL {
+	o.mu.RLock()
+	defer o.mu.RUnlock()
+	return *o.Base
+}
+
+// SetBase points the adapter to another address, e.g. when OpenWebif was
+// moved to another port so that NextWebif can take over port 80.
+func (o *OpenWebif) SetBase(base string) error {
+	u, err := url.Parse(strings.TrimRight(base, "/"))
+	if err != nil {
+		return err
+	}
+	o.mu.Lock()
+	o.Base = u
+	o.mu.Unlock()
+	return nil
+}
+
 func (o *OpenWebif) req(ctx context.Context, method, path string, q url.Values) (*http.Response, error) {
-	u := *o.Base
+	u := o.base()
 	u.Path = strings.TrimRight(u.Path, "/") + path
 	var body io.Reader
 	if method == http.MethodPost {
@@ -465,7 +486,8 @@ func (o *OpenWebif) Screenshot(ctx context.Context, mode string, width int) (io.
 }
 
 func (o *OpenWebif) StreamURL(ref string, port int) string {
-	host := o.Base.Hostname()
+	b := o.base()
+	host := b.Hostname()
 	if port == 0 {
 		port = 8001
 	}
@@ -473,7 +495,7 @@ func (o *OpenWebif) StreamURL(ref string, port int) string {
 }
 
 func (o *OpenWebif) FileURL(path string) string {
-	u := *o.Base
+	u := o.base()
 	u.Path = "/file"
 	u.RawQuery = url.Values{"file": {path}}.Encode()
 	return u.String()

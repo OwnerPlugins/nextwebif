@@ -27,6 +27,8 @@ type Server struct {
 	hub     *Hub
 	mux     *http.ServeMux
 	backupM sync.Mutex
+	OW      baseSetter // OpenWebif fallback adapter, if any
+	webif   webifState
 	lastBak time.Time
 }
 
@@ -38,7 +40,7 @@ func New(cfg *Config, e2 enigma.Adapter, store *bouquet.Store) *Server {
 }
 
 func (s *Server) Handler() http.Handler {
-	return logRequests(s.auth(s.mux))
+	return logRequests(s.compat(s.auth(s.mux)))
 }
 
 // ---- helpers ----
@@ -363,6 +365,11 @@ func (s *Server) routes() {
 	s.streamRoutes()
 	s.bouquetRoutes()
 	s.packageRoutes()
+	m.HandleFunc("GET /api/webif", s.handleWebifGet)
+	m.HandleFunc("PUT /api/webif", s.handleWebifPut)
+	m.HandleFunc("GET /api/compat/log", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, compatLog.list())
+	})
 	m.Handle("/", staticHandler())
 }
 
@@ -445,5 +452,13 @@ func (s *Server) handleConfigPut(w http.ResponseWriter, r *http.Request) {
 	}
 	c.Stream = v.Stream
 	c.mu.Unlock()
+	if s.openWebifLoops() {
+		// OpenWebif cannot live on the port NextWebif took over
+		port := c.OpenWebifMovedPort
+		if port == 0 {
+			port = defaultOWIFPort
+		}
+		s.repointOpenWebif(port)
+	}
 	ok(w, nil, c.Save())
 }

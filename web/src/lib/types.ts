@@ -191,3 +191,13 @@ export interface PkgJob {
 	exitCode?: number;
 	output?: string;
 }
+
+export interface WebifStatus {
+	enabled: boolean;
+	port: number;
+	listening: boolean;
+	error: string;
+	openwebifInstalled: boolean;
+	openwebifPort: number;
+	unknown: { endpoint: string; last: number }[];
+}

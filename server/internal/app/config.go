@@ -30,17 +30,22 @@ type Config struct {
 	Listen string `json:"listen"`
 	Mock   bool   `json:"mock"`
 	// Backend: "auto" (bridge, falls back to OpenWebif), "bridge" or "openwebif"
-	Backend           string   `json:"backend"`
-	BridgeSocket      string   `json:"bridgeSocket"`
-	OpenWebifURL      string   `json:"openwebifUrl"`
-	OpenWebifUser     string   `json:"openwebifUser"`
-	OpenWebifPassword string   `json:"openwebifPassword,omitempty"`
-	SettingsDir       string   `json:"settingsDir"`
-	BackupDir         string   `json:"backupDir"`
-	PiconDirs         []string `json:"piconDirs"`
-	MediaRoots        []string `json:"mediaRoots"`
-	AutoReload        bool     `json:"autoReload"`
-	Password          string   `json:"password,omitempty"`
+	Backend      string `json:"backend"`
+	BridgeSocket string `json:"bridgeSocket"`
+	OpenWebifURL string `json:"openwebifUrl"`
+	// Port80: also serve on WebifPort (80) as the box's main web interface,
+	// OpenWebif moved to OpenWebifMovedPort
+	Port80             bool     `json:"port80,omitempty"`
+	WebifPort          int      `json:"webifPort,omitempty"`
+	OpenWebifMovedPort int      `json:"openwebifMovedPort,omitempty"`
+	OpenWebifUser      string   `json:"openwebifUser"`
+	OpenWebifPassword  string   `json:"openwebifPassword,omitempty"`
+	SettingsDir        string   `json:"settingsDir"`
+	BackupDir          string   `json:"backupDir"`
+	PiconDirs          []string `json:"piconDirs"`
+	MediaRoots         []string `json:"mediaRoots"`
+	AutoReload         bool     `json:"autoReload"`
+	Password           string   `json:"password,omitempty"`
 	// SetupDone is set once the first-run dialog was completed (password set
 	// or consciously left open).
 	SetupDone     bool         `json:"setupDone"`
