@@ -46,6 +46,11 @@ func (s *Server) mediaAllowed(p string) bool {
 }
 
 func (s *Server) upstream(ref string, port int) string {
+	if port == s.Cfg.Stream.Port {
+		if host, rp, ok := s.streamRelay(ref); ok {
+			return fmt.Sprintf("http://%s/%s", net.JoinHostPort(host, strconv.Itoa(rp)), relayKey(ref))
+		}
+	}
 	u := s.E2.StreamURL(ref, port)
 	if u != "" && s.Cfg.OpenWebifUser != "" {
 		if pu, err := url.Parse(u); err == nil {

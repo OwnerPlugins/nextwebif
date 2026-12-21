@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+- **Stream relay** (OpenATV softcam stream relay, oscam-emu/icam): services in `/etc/enigma2/whitelist_streamrelay` are streamed from the relay (port 17999, or whatever is set in the softcam settings) instead of port 8001 – in the browser player and in m3u playlists for apps. Fixes scrambled/black pictures on softcam-descrambled channels with a stream relay setup
+- The current service is reported with its normal reference while it plays through the relay
+
 ## 0.6.1
 - Clean uninstall: `opkg remove` now also deletes the `.pyc` files enigma2 compiled, so the menu entry under Erweiterungen is gone after the GUI restart. If NextWebif had taken over port 80, OpenWebif is moved back to it. `purge` also deletes `/etc/nextwebif`
 

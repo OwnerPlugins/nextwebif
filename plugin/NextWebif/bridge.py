@@ -58,6 +58,19 @@ def _nav():
 	return NavigationInstance.instance
 
 
+def _plain_ref(s):
+	"""Stream relay services can play as 'ref + http%3a//127.0.0.1%3a17999/ref:name';
+	report the original service reference instead."""
+	if "%3a//" not in s:
+		return s
+	try:
+		rest = s.split("%3a//", 1)[1]
+		orig = rest.split("/", 1)[1].split(":")[0].replace("%3a", ":")
+		return orig if orig.count(":") >= 10 else s
+	except Exception:
+		return s
+
+
 def _service_name(ref):
 	try:
 		from ServiceReference import ServiceReference
@@ -129,7 +142,7 @@ def status(q):
 	vc = eDVBVolumecontrol.getInstance()
 	ref = nav.getCurrentlyPlayingServiceReference()
 	st = {
-		"serviceRef": ref.toString() if ref else "",
+		"serviceRef": _plain_ref(ref.toString()) if ref else "",
 		"serviceName": _service_name(ref) if ref else "",
 		"volume": int(vc.getVolume()),
 		"muted": bool(vc.isMuted()),

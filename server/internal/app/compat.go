@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -1320,6 +1321,16 @@ func (s *Server) liveURL(r *http.Request, ref string) string {
 	}
 	if p := argInt(r, "port"); p > 0 && p < 65536 {
 		port = int(p)
+	}
+	if port == s.Cfg.Stream.Port {
+		// descrambled by the softcam's stream relay
+		if host, rp, ok := s.streamRelay(ref); ok {
+			hp := s.streamHostPort(r, rp)
+			if !isLoopback(host) {
+				hp = net.JoinHostPort(host, strconv.Itoa(rp))
+			}
+			return fmt.Sprintf("http://%s/%s", hp, relayKey(ref))
+		}
 	}
 	auth := ""
 	if s.Cfg.OpenWebifUser != "" {

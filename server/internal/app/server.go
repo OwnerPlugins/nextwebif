@@ -29,6 +29,7 @@ type Server struct {
 	backupM sync.Mutex
 	OW      baseSetter // OpenWebif fallback adapter, if any
 	webif   webifState
+	relay   relayInfo
 	lastBak time.Time
 }
 
