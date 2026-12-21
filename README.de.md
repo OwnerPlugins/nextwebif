@@ -32,6 +32,14 @@ Viele Sender senden ihren Ton als MP2 oder AC3, und das spielen nicht alle Brows
 - **HW-Transcoding**: Transcoding-Port 8002, falls die Box das kann
 - **Extern**: ein ffmpeg-Container, z. B. auf Proxmox (siehe `docker/`), mit vollem H.264-Transcoding für unterwegs
 
+## Deinstallieren
+
+```sh
+opkg remove enigma2-plugin-extensions-nextwebif
+```
+
+Danach die Oberfläche der Box neu starten, dann ist auch der Menüeintrag weg. Die Einstellungen bleiben in `/etc/nextwebif`. Hatte NextWebif Port 80 übernommen, bekommt OpenWebif ihn automatisch zurück.
+
 ## OpenWebif ersetzen
 
 Apps wie vuplusTV, Kodi (Enigma2-Client), dreamDroid oder IPTV-Player sprechen mit dem Webinterface auf Port 80 (`/web/…` als XML, `/api/…` als JSON, dazu `/file`, `/grab`, `/picon`). NextWebif beantwortet diese Anfragen selbst über die Bridge, OpenWebif wird dafür nicht mehr gebraucht.

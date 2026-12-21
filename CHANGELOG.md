@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- Clean uninstall: `opkg remove` now also deletes the `.pyc` files enigma2 compiled, so the menu entry under Erweiterungen is gone after the GUI restart. If NextWebif had taken over port 80, OpenWebif is moved back to it. `purge` also deletes `/etc/nextwebif`
+
 ## 0.6.0
 - **Replaces OpenWebif**: NextWebif answers the OpenWebif interface that apps use (vuplusTV, Kodi Enigma2 client, dreamDroid, IPTV players): `/web/…` XML and `/api/…` JSON for device info, services, EPG, zapping, remote, volume, power, messages, signal, timers and recordings, plus m3u playlists, `/file`, `/grab` and `/picon`. Unknown requests are listed in the settings
 - **Port 80**: Einstellungen → Verbindung & Sicherheit → „Statt OpenWebif nutzen". Moves OpenWebif to port 8088 (if installed) and serves NextWebif on port 80; port 8090 keeps working as a fallback

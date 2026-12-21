@@ -69,6 +69,27 @@ EOF
 cat > "$W/control/prerm" <<'EOF'
 #!/bin/sh
 [ -n "$D" ] && exit 0
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+	# NextWebif had taken over port 80: give it back to OpenWebif while the
+	# bridge inside enigma2 is still there to change the setting
+	if grep -q '"port80": *true' /etc/nextwebif/config.json 2>/dev/null && grep -q '"openwebifMovedPort": *[1-9]' /etc/nextwebif/config.json 2>/dev/null; then
+		python3 - <<'PY' >/dev/null 2>&1 && echo "  OpenWebif läuft nach dem GUI-Neustart wieder auf Port 80."
+import json, socket
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(10)
+s.connect("/var/run/nextwebif-bridge.sock")
+b = json.dumps({"key": "config.OpenWebif.port", "value": "80"}).encode()
+s.sendall(b"POST /settings HTTP/1.0\r\nHost: bridge\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n" % len(b) + b)
+d = b""
+while True:
+    c = s.recv(4096)
+    if not c:
+        break
+    d += c
+assert b'"ok": true' in d
+PY
+	fi
+fi
 /etc/init.d/nextwebif stop >/dev/null 2>&1
 exit 0
 EOF
@@ -77,8 +98,17 @@ cat > "$W/control/postrm" <<'EOF'
 #!/bin/sh
 [ -n "$D" ] && exit 0
 if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
-	rm -f /usr/bin/nextwebif
+	rm -f /usr/bin/nextwebif /var/run/nextwebif-bridge.sock
 	command -v update-rc.d >/dev/null && update-rc.d -f nextwebif remove >/dev/null 2>&1
+	# enigma2 compiles the plugin to .pyc files that opkg does not know
+	# about – without them gone the menu entry would survive the removal
+	rm -rf /usr/lib/enigma2/python/Plugins/Extensions/NextWebif /usr/share/nextwebif
+	rm -rf /tmp/nextwebif-pkg
+	[ "$1" = "purge" ] && rm -rf /etc/nextwebif
+	echo ""
+	echo "  NextWebif wurde entfernt. Nach einem GUI-Neustart ist auch der Menüeintrag weg."
+	echo "  Einstellungen bleiben in /etc/nextwebif (löschen mit: rm -rf /etc/nextwebif)."
+	echo ""
 fi
 exit 0
 EOF

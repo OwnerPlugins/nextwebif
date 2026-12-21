@@ -64,7 +64,7 @@ The plugin menu entry **NextWebif** on the TV shows the address as well.
 | Config | `/etc/nextwebif/config.json` |
 | Bouquet backups | `/etc/nextwebif/backups/` |
 | Log | `/tmp/nextwebif.log` |
-| Uninstall | `opkg remove enigma2-plugin-extensions-nextwebif` |
+| Uninstall | `opkg remove enigma2-plugin-extensions-nextwebif`, then restart the GUI. Settings stay in `/etc/nextwebif`; if NextWebif had taken over port 80, OpenWebif gets it back |
 
 **Optional:** `opkg install ffmpeg` enables the audio-conversion mode.
 
