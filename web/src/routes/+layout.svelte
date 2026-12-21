@@ -4,12 +4,12 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { api } from '#lib/api';
-	import { auth, closePlayer, connectEvents, live, player, toastError } from '#lib/state.svelte';
+	import { auth, closePlayer, connectEvents, live, player, toastError, webuiUrl } from '#lib/state.svelte';
 	import NowBar from '#lib/components/NowBar.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import Toasts from '#lib/components/Toasts.svelte';
 	import {
-		House, Tv, CalendarDays, Gamepad2, ListOrdered, AlarmClock, Film, Settings, Ellipsis, Lock, Play, Pause, X, Maximize2
+		House, Tv, CalendarDays, Gamepad2, ListOrdered, AlarmClock, Film, Settings, Ellipsis, Lock, Play, Pause, X, Maximize2, KeyRound, Globe, Server, ExternalLink
 	} from '@lucide/svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -56,6 +56,7 @@
 			live.app = await api.app();
 			connectEvents();
 			ready = true;
+			api.webuis().then((w) => (live.webuis = w)).catch(() => {});
 		} catch (e) {
 			toastError(e);
 		}
@@ -160,6 +161,19 @@
 				{/each}
 			</nav>
 		{/each}
+		{#if live.webuis.length}
+			<nav>
+				<div class="navhead">Auf der Box</div>
+				{#each live.webuis as u (u.id)}
+					{@const Icon = /cam|gbox/i.test(u.process) ? KeyRound : u.name === 'OpenWebif' ? Globe : Server}
+					<a href={webuiUrl(u)} target="_blank" rel="noopener" title="{u.name} – Port {u.port}">
+						<Icon size={17} strokeWidth={1.9} />
+						<span class="grow ellipsis">{u.name}</span>
+						<ExternalLink size={13} class="ext" />
+					</a>
+				{/each}
+			</nav>
+		{/if}
 		<div class="foot">
 			<span class="dot" class:off={!live.online}></span>
 			<span class="small muted">{live.online ? 'Verbunden' : 'Keine Verbindung'}</span>
@@ -277,6 +291,11 @@
 	}
 	.sidebar nav a :global(svg) {
 		color: var(--accent-text);
+	}
+	.sidebar nav a :global(.ext) {
+		opacity: 0.45;
+		width: 13px;
+		height: 13px;
 	}
 	.sidebar nav a:hover {
 		background: var(--fill-4);

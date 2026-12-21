@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0
+- **Other web interfaces on the box are linked**: NextWebif finds OSCam, NCam, CCcam, GBox, OpenWebif, Tvheadend, MiniDLNA, Transmission, xupnpd, pyLoad and plain web servers from their listening ports and links them in the sidebar („Auf der Box") and on the overview. OSCam/NCam: port and HTTPS are read from the `[webif]` section of `oscam.conf`/`ncam.conf`
+
 ## 0.6.2
 - **Stream relay** (OpenATV softcam stream relay, oscam-emu/icam): services in `/etc/enigma2/whitelist_streamrelay` are streamed from the relay (port 17999, or whatever is set in the softcam settings) instead of port 8001 – in the browser player and in m3u playlists for apps. Fixes scrambled/black pictures on softcam-descrambled channels with a stream relay setup
 - The current service is reported with its normal reference while it plays through the relay

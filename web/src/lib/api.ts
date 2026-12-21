@@ -1,6 +1,6 @@
 import type {
 	AppConfig, AppInfo, BackupInfo, Bouquet, BqEntry, BqFile, BqSummary, CatalogService, DeviceInfo,
-	EpgEvent, MovieList, PkgJob, Service, WebifStatus, Setting, Signal, Status, Timer, Tuner
+	EpgEvent, MovieList, PkgJob, Service, WebifStatus, WebUI, Setting, Signal, Status, Timer, Tuner
 } from './types';
 import { auth } from './state.svelte';
 
@@ -63,6 +63,7 @@ export const api = {
 	key: (code: number, long = false) => req('POST', '/key', { code, long }),
 	volume: (action: string) => req('POST', '/volume', { action }),
 	power: (state: number) => req('POST', '/power', { state }),
+	webuis: () => req<WebUI[]>('GET', '/webuis'),
 	webif: {
 		get: () => req<WebifStatus>('GET', '/webif'),
 		set: (enabled: boolean) => req<{ ok: boolean; message: string }>('PUT', '/webif', { enabled })

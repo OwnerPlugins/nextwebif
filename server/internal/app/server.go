@@ -367,6 +367,7 @@ func (s *Server) routes() {
 	s.bouquetRoutes()
 	s.packageRoutes()
 	m.HandleFunc("GET /api/webif", s.handleWebifGet)
+	m.HandleFunc("GET /api/webuis", s.handleWebUIs)
 	m.HandleFunc("PUT /api/webif", s.handleWebifPut)
 	m.HandleFunc("GET /api/compat/log", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, compatLog.list())

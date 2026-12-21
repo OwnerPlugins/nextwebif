@@ -1,4 +1,4 @@
-import type { AppInfo, Service, Signal, Status } from './types';
+import type { AppInfo, Service, Signal, Status, WebUI } from './types';
 
 export const auth = $state({ needed: false, setup: false });
 
@@ -8,7 +8,15 @@ export const live = $state<{
 	signal: Signal | null;
 	online: boolean;
 	error: string;
-}>({ app: null, status: null, signal: null, online: true, error: '' });
+	webuis: WebUI[];
+}>({ app: null, status: null, signal: null, online: true, error: '', webuis: [] });
+
+/** Link to another web interface on the receiver, as the browser reaches it. */
+export function webuiUrl(u: WebUI) {
+	const host = location.hostname.includes(':') ? `[${location.hostname}]` : location.hostname;
+	const def = u.scheme === 'https' ? 443 : 80;
+	return `${u.scheme}://${host}${u.port === def ? '' : ':' + u.port}${u.path || '/'}`;
+}
 
 // ---- the browser player ----
 // One player lives in the layout and survives navigation. Pages can "dock" it

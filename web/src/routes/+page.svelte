@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { api, urls } from '#lib/api';
-	import { clock, live, play, toast, toastError } from '#lib/state.svelte';
+	import { clock, live, play, toast, toastError, webuiUrl } from '#lib/state.svelte';
 	import type { DeviceInfo, EpgEvent, Timer, Tuner } from '#lib/types';
 	import { fmtMinutes, fmtRelDay, fmtTime, progress, remaining } from '#lib/util';
 	import Picon from '#lib/components/Picon.svelte';
@@ -10,7 +10,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		MonitorPlay, Gamepad2, CircleDot, RefreshCw, Cpu, HardDrive, Satellite, AlarmClock, Power, RotateCcw,
-		MessageSquare, Moon, PowerOff, Network, ArrowRight
+		MessageSquare, Moon, PowerOff, Network, ArrowRight, AppWindow, ExternalLink
 	} from '@lucide/svelte';
 
 	let info = $state<DeviceInfo | null>(null);
@@ -265,6 +265,22 @@
 				<div class="dim small">Kein Datenträger gefunden.</div>
 			{/each}
 		</section>
+
+		{#if live.webuis.length}
+			<!-- OTHER WEB INTERFACES ON THE BOX -->
+			<section class="panel card">
+				<div class="card-head"><AppWindow size={18} /><h3>Weboberflächen</h3></div>
+				<div class="links">
+					{#each live.webuis as u (u.id)}
+						<a class="link" href={webuiUrl(u)} target="_blank" rel="noopener">
+							<b class="ellipsis">{u.name}</b>
+							<span class="small dim">{u.scheme === 'https' ? 'HTTPS · ' : ''}Port {u.port}</span>
+							<ExternalLink size={15} class="dim" />
+						</a>
+					{/each}
+				</div>
+			</section>
+		{/if}
 
 		<!-- POWER -->
 		<section class="panel card actions">
@@ -588,5 +604,24 @@
 			border-left: 0;
 			border-top: 1px solid var(--line);
 		}
+	}
+	.links {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin-top: 6px;
+	}
+	.link {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 8px;
+		border-radius: 10px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.link:hover {
+		background: var(--fill);
 	}
 </style>

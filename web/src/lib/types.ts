@@ -201,3 +201,12 @@ export interface WebifStatus {
 	openwebifPort: number;
 	unknown: { endpoint: string; last: number }[];
 }
+
+export interface WebUI {
+	id: string;
+	name: string;
+	port: number;
+	scheme: string;
+	path?: string;
+	process: string;
+}
