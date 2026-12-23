@@ -33,6 +33,17 @@ binaries:
 	cd server && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o ../bin/nextwebif-darwin-arm64 .
 	cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o ../bin/nextwebif-linux-amd64 .
 
+i18n-update:
+	python3 scripts/update_i18n.py
+
+i18n-build: i18n-update
+	cd web && npm run build
+	go build -o nextwebif .
+
+i18n-deploy: i18n-build
+	scp nextwebif root@box:/usr/bin/nextwebif
+	ssh root@box '/etc/init.d/nextwebif restart'
+
 # opkg package for enigma2 boxes
 ipk: web binaries
 	VERSION=$(VERSION) ./packaging/build-ipk.sh

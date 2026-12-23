@@ -11,7 +11,8 @@
 	import {
 		House, Tv, CalendarDays, Gamepad2, ListOrdered, AlarmClock, Film, Settings, Ellipsis, Lock, Play, Pause, X, Maximize2, KeyRound, Globe, Server, ExternalLink
 	} from '@lucide/svelte';
-
+	import { onMount } from 'svelte';
+	onMount(() => { import('$lib/auto-translate.js'); });
 	let { children }: { children: Snippet } = $props();
 
 	const nav = [
