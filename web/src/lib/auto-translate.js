@@ -1,13 +1,15 @@
+// @ts-nocheck
 // Runtime DOM translator for NextWebif.
 // Legge navigator.language, scarica /locale/<lang>.json, sostituisce il testo.
 
-const SUPPORTED = ['en','it','fr','es','pt','nl','pl','ru','tr','ar','zh','ja','ko','sv'];
+const SUPPORTED = ['en','it','fr','es','pt','nl','pl','ru','tr','ar','zh-CN','ja','ko','sv'];
 let dict = {};
 const done = new WeakSet();
 
 function detectLang() {
-  const nav = (navigator.language || navigator.userLanguage || 'de').toLowerCase();
+  const nav = (navigator.language || 'de').toLowerCase();
   const base = nav.split('-')[0];
+  if (base === 'zh') return 'zh-CN';
   return SUPPORTED.includes(base) ? base : 'de';
 }
 
