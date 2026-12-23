@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T, locale } from '#lib/i18n/index.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api';
 	import { clock, toast, toastError } from '#lib/state.svelte';
@@ -61,7 +62,7 @@
 		del = null;
 		try {
 			await api.timerDelete(t);
-			toast('Timer gelöscht', 'ok');
+			toast(T('Timer gelöscht'), 'ok');
 			await load();
 		} catch (e) {
 			toastError(e);
@@ -91,37 +92,40 @@
 		const repeated = f.days.reduce((a, d) => a | (1 << d), 0);
 		try {
 			await api.timerAdd({
-				serviceRef: f.serviceRef, name: f.name || services.find((s) => s.ref === f.serviceRef)?.name || 'Timer',
+				serviceRef: f.serviceRef, name: f.name || services.find((s) => s.ref === f.serviceRef)?.name || T('Timer'),
 				description: f.description, begin, end, justplay: f.justplay, repeated
 			});
-			toast('Timer angelegt', 'ok');
+			toast(T('Timer angelegt'), 'ok');
 			open = false;
 			await load();
 		} catch (e) {
 			toastError(e);
 		}
 	}
-	const dayNames = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+	// Monday first, as enigma2's repeat bits; names in the UI language
+	const dayNames = $derived(
+		Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''))
+	);
 </script>
 
 <div class="page">
 	<div class="page-head">
 		<div class="grow">
-			<h1>Timer</h1>
-			<p>{timers.filter((t) => t.state < 3 && t.end > clock.now).length} geplant</p>
+			<h1>{T('Timer')}</h1>
+			<p>{timers.filter((t) => t.state < 3 && t.end > clock.now).length} {T('geplant')}</p>
 		</div>
 		<div class="seg">
-			<button class:on={show === 'upcoming'} onclick={() => (show = 'upcoming')}>Geplant</button>
-			<button class:on={show === 'done'} onclick={() => (show = 'done')}>Erledigt</button>
+			<button class:on={show === 'upcoming'} onclick={() => (show = 'upcoming')}>{T('Geplant')}</button>
+			<button class:on={show === 'done'} onclick={() => (show = 'done')}>{T('Erledigt')}</button>
 		</div>
-		<button class="btn primary" onclick={openNew}><Plus size={17} /> Neuer Timer</button>
+		<button class="btn primary" onclick={openNew}><Plus size={17} /> {T('Neuer Timer')}</button>
 	</div>
 
 	{#if !loading && list.length === 0}
 		<div class="panel empty">
 			<AlarmClock size={40} strokeWidth={1.4} />
-			<div>{show === 'upcoming' ? 'Keine Timer geplant. Im Programmführer kannst du Sendungen mit einem Klick aufnehmen.' : 'Noch keine erledigten Timer.'}</div>
-			{#if show === 'upcoming'}<a class="btn" href="/epg">Zum Programmführer</a>{/if}
+			<div>{show === 'upcoming' ? T('Keine Timer geplant. Im Programmführer kannst du Sendungen mit einem Klick aufnehmen.') : T('Noch keine erledigten Timer.')}</div>
+			{#if show === 'upcoming'}<a class="btn" href="/epg">{T('Zum Programmführer')}</a>{/if}
 		</div>
 	{/if}
 
@@ -138,57 +142,57 @@
 					<div class="grow">
 						<div class="row" style="gap:8px">
 							<b class="ellipsis">{t.name}</b>
-							{#if t.state === 2}<span class="chip rec"><span class="dot rec"></span> Nimmt auf</span>{/if}
-							{#if t.justplay}<span class="chip"><BellRing size={11} /> Umschalten</span>{:else if t.state !== 2}<span class="chip"><CircleDot size={11} /> Aufnahme</span>{/if}
+							{#if t.state === 2}<span class="chip rec"><span class="dot rec"></span> {T('Nimmt auf')}</span>{/if}
+							{#if t.justplay}<span class="chip"><BellRing size={11} /> {T('Umschalten')}</span>{:else if t.state !== 2}<span class="chip"><CircleDot size={11} /> {T('Aufnahme')}</span>{/if}
 							{#if t.repeated}<span class="chip"><Repeat size={11} /> {dayNames.filter((_, i) => t.repeated & (1 << i)).join(', ')}</span>{/if}
-							{#if t.disabled}<span class="chip warn">deaktiviert</span>{/if}
+							{#if t.disabled}<span class="chip warn">{T('deaktiviert')}</span>{/if}
 						</div>
 						<div class="small muted ellipsis">{t.serviceName} · {fmtMinutes(t.end - t.begin)}{t.description ? ' · ' + t.description : ''}</div>
 					</div>
-					<button class="btn ghost icon sm" title={t.disabled ? 'Aktivieren' : 'Deaktivieren'} onclick={() => toggle(t)}>
+					<button class="btn ghost icon sm" title={t.disabled ? T('Aktivieren') : T('Deaktivieren')} onclick={() => toggle(t)}>
 						{#if t.disabled}<Play size={16} />{:else}<Pause size={16} />{/if}
 					</button>
-					<button class="btn ghost icon sm" title="Löschen" onclick={() => (del = t)}><Trash2 size={16} /></button>
+					<button class="btn ghost icon sm" title={T('Löschen')} onclick={() => (del = t)}><Trash2 size={16} /></button>
 				</div>
 			{/each}
 		</div>
 	{/each}
 </div>
 
-<Modal bind:open title="Neuer Timer" width={560}>
+<Modal bind:open title={T('Neuer Timer')} width={560}>
 	<div class="form">
-		<label class="field">Bouquet
+		<label class="field">{T('Bouquet')}
 			<select class="input" bind:value={bref}>{#each bouquets as b}<option value={b.ref}>{b.name}</option>{/each}</select>
 		</label>
-		<label class="field">Sender
+		<label class="field">{T('Sender')}
 			<select class="input" bind:value={f.serviceRef}>{#each services as s}<option value={s.ref}>{s.name}</option>{/each}</select>
 		</label>
-		<label class="field span">Titel <input class="input" placeholder="optional" bind:value={f.name} /></label>
-		<label class="field">Datum <input class="input" type="date" bind:value={f.date} /></label>
+		<label class="field span">{T('Titel')} <input class="input" placeholder={T('optional')} bind:value={f.name} /></label>
+		<label class="field">{T('Datum')} <input class="input" type="date" bind:value={f.date} /></label>
 		<div class="row">
-			<label class="field grow">Beginn <input class="input" type="time" bind:value={f.start} /></label>
-			<label class="field grow">Ende <input class="input" type="time" bind:value={f.end} /></label>
+			<label class="field grow">{T('Beginn')} <input class="input" type="time" bind:value={f.start} /></label>
+			<label class="field grow">{T('Ende')} <input class="input" type="time" bind:value={f.end} /></label>
 		</div>
-		<div class="field span">Wiederholen
+		<div class="field span">{T('Wiederholen')}
 			<div class="row wrap">
 				{#each dayNames as d, i}
 					<button class="btn sm" class:active={f.days.includes(i)} onclick={() => (f.days = f.days.includes(i) ? f.days.filter((x) => x !== i) : [...f.days, i])}>{d}</button>
 				{/each}
 			</div>
 		</div>
-		<label class="row small span"><span class="switch"><input type="checkbox" bind:checked={f.justplay} /><span></span></span> Nur umschalten (keine Aufnahme)</label>
+		<label class="row small span"><span class="switch"><input type="checkbox" bind:checked={f.justplay} /><span></span></span> {T('Nur umschalten (keine Aufnahme)')}</label>
 	</div>
 	{#snippet footer()}
-		<button class="btn" onclick={() => (open = false)}>Abbrechen</button>
-		<button class="btn primary" disabled={!f.serviceRef} onclick={create}>Timer anlegen</button>
+		<button class="btn" onclick={() => (open = false)}>{T('Abbrechen')}</button>
+		<button class="btn primary" disabled={!f.serviceRef} onclick={create}>{T('Timer anlegen')}</button>
 	{/snippet}
 </Modal>
 
-<Modal bind:open={() => !!del, (v) => { if (!v) del = null; }} title="Timer löschen?" width={420}>
-	<p class="muted" style="margin:0">„{del?.name}“ am {del ? fmtRelDay(del.begin) : ''} um {del ? fmtTime(del.begin) : ''}</p>
+<Modal bind:open={() => !!del, (v) => { if (!v) del = null; }} title={T('Timer löschen?')} width={420}>
+	<p class="muted" style="margin:0">„{del?.name}{T('“ am')} {del ? fmtRelDay(del.begin) : ''} {T('um')} {del ? fmtTime(del.begin) : ''}</p>
 	{#snippet footer()}
-		<button class="btn" onclick={() => (del = null)}>Abbrechen</button>
-		<button class="btn danger" onclick={remove}>Löschen</button>
+		<button class="btn" onclick={() => (del = null)}>{T('Abbrechen')}</button>
+		<button class="btn danger" onclick={remove}>{T('Löschen')}</button>
 	{/snippet}
 </Modal>
 

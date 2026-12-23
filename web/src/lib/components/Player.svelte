@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { urls } from '#lib/api';
 	import { closePlayer, live, player, zapStep } from '#lib/state.svelte';
@@ -129,7 +130,7 @@
 		const feat = mpegts.getFeatureList();
 		if (!feat.mseLivePlayback && !feat.msePlayback) {
 			phase = 'error';
-			error = 'Dieser Browser kann den Stream nicht abspielen. Öffne ihn in VLC.';
+			error = T('Dieser Browser kann den Stream nicht abspielen. Öffne ihn in VLC.');
 			return;
 		}
 		const m = effectiveMode();
@@ -160,7 +161,7 @@
 			if (mi.videoCodec) p.push(mi.videoCodec.split('.')[0].replace('avc1', 'H.264').replace(/hvc1|hev1/, 'HEVC'));
 			if (mi.width) p.push(`${mi.height}p`);
 			if (mi.audioCodec) p.push(mi.audioCodec.replace('mp4a.40.2', 'AAC').replace('mp4a.40.5', 'HE-AAC').replace('mp4a.69', 'MP3').replace('mp4a.6B', 'MP2').replace('ac-3', 'AC3'));
-			info = p.join(' · ') + (player.live ? ' · MSE' : '');
+			info = p.join(' · ') + (player.live ? T(' · MSE') : '');
 		});
 		e.load();
 		try {
@@ -205,7 +206,7 @@
 			if (my !== token) return;
 			const c = v.error?.code ?? 0;
 			// 3 = decode, 4 = format not supported
-			onError(c >= 3 ? `MediaError decode ${c}` : `Network media ${c}`, v.error?.message || 'Wiedergabefehler');
+			onError(c >= 3 ? `MediaError decode ${c}` : `Network media ${c}`, v.error?.message || T('Wiedergabefehler'));
 		};
 		v.onloadedmetadata = () => {
 			if (my === token && v.videoHeight) info = `${v.videoHeight}p · HLS`;
@@ -248,9 +249,9 @@
 		}
 		phase = 'error';
 		error = codec
-			? 'Der Browser kann ein Format dieses Senders nicht abspielen (oft MP2/AC3-Ton oder HEVC). Wähle „Transcodiert“ oder „Ton umwandeln“.'
+			? T('Der Browser kann ein Format dieses Senders nicht abspielen (oft MP2/AC3-Ton oder HEVC). Wähle „Transcodiert“ oder „Ton umwandeln“.')
 			: /HttpStatusCodeInvalid|Exception|Network|Early-EOF/i.test(all)
-				? 'Stream nicht erreichbar. Ist ein Tuner frei?'
+				? T('Stream nicht erreichbar. Ist ein Tuner frei?')
 				: msg;
 	}
 
@@ -481,8 +482,8 @@
 			{#if !compact}
 				<p>{error}</p>
 				<div class="row wrap" style="justify-content:center">
-					<button class="btn sm" onclick={() => start()}><RotateCw size={14} /> Erneut</button>
-					{#if live.app?.transcoding && effectiveMode() !== 'transcode'}<button class="btn sm primary" onclick={() => setMode('transcode')}>Transcodiert</button>{/if}
+					<button class="btn sm" onclick={() => start()}><RotateCw size={14} /> {T('Erneut')}</button>
+					{#if live.app?.transcoding && effectiveMode() !== 'transcode'}<button class="btn sm primary" onclick={() => setMode('transcode')}>{T('Transcodiert')}</button>{/if}
 					<a class="btn sm" href={urls.m3u(player.ref, player.name)}><ExternalLink size={14} /> VLC</a>
 				</div>
 			{/if}
@@ -500,23 +501,23 @@
 	{#if !compact}
 		<div class="chrome" class:show={controls || phase !== 'playing'}>
 			<div class="top">
-				<button class="glass round" onclick={stop} aria-label="Schließen"><X size={18} strokeWidth={2.4} /></button>
-				<button class="glass round hide-sm" onclick={pip} aria-label="Bild-in-Bild"><PictureInPicture2 size={17} /></button>
+				<button class="glass round" onclick={stop} aria-label={T('Schließen')}><X size={18} strokeWidth={2.4} /></button>
+				<button class="glass round hide-sm" onclick={pip} aria-label={T('Bild-in-Bild')}><PictureInPicture2 size={17} /></button>
 				<span class="spacer"></span>
 				<div class="glass pill vol">
-					<button onclick={() => (player.muted = !player.muted)} aria-label="Ton">
+					<button onclick={() => (player.muted = !player.muted)} aria-label={T('Ton')}>
 						{#if player.muted}<VolumeX size={17} />{:else}<Volume2 size={17} />{/if}
 					</button>
-					<input class="hide-sm" type="range" min="0" max="1" step="0.05" bind:value={player.volume} oninput={() => (player.muted = false)} aria-label="Lautstärke" />
+					<input class="hide-sm" type="range" min="0" max="1" step="0.05" bind:value={player.volume} oninput={() => (player.muted = false)} aria-label={T('Lautstärke')} />
 				</div>
 			</div>
 
 			<div class="mid">
-				{#if canZap}<button class="glass round big" onclick={() => zapStep(-1)} aria-label="Vorheriger Sender"><ChevronLeft size={26} strokeWidth={2.2} /></button>{/if}
-				<button class="glass round huge" onclick={togglePause} aria-label={player.paused ? 'Abspielen' : 'Pause'}>
+				{#if canZap}<button class="glass round big" onclick={() => zapStep(-1)} aria-label={T('Vorheriger Sender')}><ChevronLeft size={26} strokeWidth={2.2} /></button>{/if}
+				<button class="glass round huge" onclick={togglePause} aria-label={player.paused ? T('Abspielen') : T('Pause')}>
 					{#if player.paused}<Play size={30} fill="currentColor" />{:else}<Pause size={28} fill="currentColor" />{/if}
 				</button>
-				{#if canZap}<button class="glass round big" onclick={() => zapStep(1)} aria-label="Nächster Sender"><ChevronRight size={26} strokeWidth={2.2} /></button>{/if}
+				{#if canZap}<button class="glass round big" onclick={() => zapStep(1)} aria-label={T('Nächster Sender')}><ChevronRight size={26} strokeWidth={2.2} /></button>{/if}
 			</div>
 
 			<div class="bottom">
@@ -525,43 +526,43 @@
 						{#if player.live}<span class="livebadge">LIVE</span>{/if}
 						<b class="ellipsis">{player.name}</b>
 					</div>
-					{#if info}<span class="tiny">{info}{autoMode ? ` · ${autoMode === 'transcode' ? 'transcodiert' : 'Ton umgewandelt'}` : ''}</span>{/if}
+					{#if info}<span class="tiny">{info}{autoMode ? ' · ' + (autoMode === 'transcode' ? T('transcodiert') : T('Ton umgewandelt')) : ''}</span>{/if}
 				</div>
 				<div class="menuwrap">
-					<button class="glass round" onclick={() => (menu = !menu)} aria-label="Stream-Optionen"><SlidersHorizontal size={17} /></button>
+					<button class="glass round" onclick={() => (menu = !menu)} aria-label={T('Stream-Optionen')}><SlidersHorizontal size={17} /></button>
 					{#if menu}
 						<div class="menu">
-							<div class="mh">Stream</div>
+							<div class="mh">{T('Stream')}</div>
 							{#each modes as m}
 								{#if m.id !== 'transcode' || live.app?.transcoding}
 									<button class:on={mode === m.id} onclick={() => setMode(m.id)}>
 										<span class="ck">{mode === m.id ? '✓' : ''}</span>
-										<span><b>{m.label}</b><small>{m.hint}</small></span>
+										<span><b>{T(m.label)}</b><small>{T(m.hint)}</small></span>
 									</button>
 								{/if}
 							{/each}
 							{#if player.live}
-								<div class="mh">Wiedergabe</div>
+								<div class="mh">{T('Wiedergabe')}</div>
 								{#each engines as en}
 									{#if en.id !== 'hls' || nativeHLS()}
 										<button class:on={engineSel === en.id} onclick={() => setEngine(en.id)}>
 											<span class="ck">{engineSel === en.id ? '✓' : ''}</span>
-											<span><b>{en.label}</b><small>{en.hint}</small></span>
+											<span><b>{T(en.label)}</b><small>{T(en.hint)}</small></span>
 										</button>
 									{/if}
 								{/each}
 							{/if}
-							<div class="mh">Tonspur</div>
+							<div class="mh">{T('Tonspur')}</div>
 							<div class="tracks">
 								{#each [0, 1, 2, 3] as a}
 									<button class:on={audio === a} onclick={() => { audio = a; menu = false; if (effectiveMode() === 'direct' && live.app?.ffmpeg) setMode('ffmpeg'); else start(); }}>{a + 1}</button>
 								{/each}
 							</div>
-							<a class="ext" href={urls.m3u(player.ref, player.name)}><ExternalLink size={14} /> In VLC / Infuse öffnen</a>
+							<a class="ext" href={urls.m3u(player.ref, player.name)}><ExternalLink size={14} /> {T('In VLC / Infuse öffnen')}</a>
 						</div>
 					{/if}
 				</div>
-				<button class="glass round" onclick={fullscreen} aria-label="Vollbild"><Maximize size={17} /></button>
+				<button class="glass round" onclick={fullscreen} aria-label={T('Vollbild')}><Maximize size={17} /></button>
 			</div>
 		</div>
 	{/if}

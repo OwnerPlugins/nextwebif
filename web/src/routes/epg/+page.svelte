@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { tick } from 'svelte';
 	import { api } from '#lib/api';
 	import { clock, live, toastError } from '#lib/state.svelte';
@@ -108,12 +109,12 @@
 <div class="page epg">
 	<div class="page-head">
 		<div class="grow">
-			<h1>Programmführer</h1>
-			<p>{view === 'grid' ? fmtRelDay(from) : 'Suche in allen Sendern'}</p>
+			<h1>{T('Programmführer')}</h1>
+			<p>{view === 'grid' ? fmtRelDay(from) : T('Suche in allen Sendern')}</p>
 		</div>
 		<div class="seg">
-			<button class:on={view === 'grid'} onclick={() => (view = 'grid')}><LayoutGrid size={15} /> Raster</button>
-			<button class:on={view === 'search'} onclick={() => (view = 'search')}><Search size={15} /> Suche</button>
+			<button class:on={view === 'grid'} onclick={() => (view = 'grid')}><LayoutGrid size={15} /> {T('Raster')}</button>
+			<button class:on={view === 'search'} onclick={() => (view = 'search')}><Search size={15} /> {T('Suche')}</button>
 		</div>
 	</div>
 
@@ -128,7 +129,7 @@
 				{/each}
 			</div>
 			<span class="spacer"></span>
-			{#if day === 0}<button class="btn sm" onclick={() => scrollToTime(clock.now - 45 * 60)}><Clock size={15} /> Jetzt</button>{/if}
+			{#if day === 0}<button class="btn sm" onclick={() => scrollToTime(clock.now - 45 * 60)}><Clock size={15} /> {T('Jetzt')}</button>{/if}
 			<button class="btn sm" onclick={() => scrollToTime(from + 20 * 3600 - 30 * 60)}><Sparkles size={15} /> 20:15</button>
 			{#if loading}<LoaderCircle size={18} class="spin" />{/if}
 		</div>
@@ -183,7 +184,7 @@
 		<div class="search big">
 			<Search size={18} />
 			<!-- svelte-ignore a11y_autofocus -->
-			<input class="input" placeholder="Titel suchen, z. B. Tatort, Champions League, Kuruluş …" bind:value={query} autofocus />
+			<input class="input" placeholder={T('Titel suchen, z. B. Tatort, Champions League, Kuruluş …')} bind:value={query} autofocus />
 			{#if searching}<LoaderCircle size={18} class="spin" style="position:absolute;right:14px" />{/if}
 		</div>
 		<div class="results">
@@ -195,12 +196,12 @@
 					</div>
 					<Picon ref={e.serviceRef} name={e.serviceName} size={30} />
 					<div class="grow">
-						<div class="ellipsis"><b>{e.title}</b> {#if hasTimer(e)}<span class="chip rec">Timer</span>{/if}</div>
+						<div class="ellipsis"><b>{e.title}</b> {#if hasTimer(e)}<span class="chip rec">{T('Timer')}</span>{/if}</div>
 						<div class="ellipsis small muted">{e.serviceName} · {fmtMinutes(e.duration)} · {e.short}</div>
 					</div>
 				</button>
 			{:else}
-				{#if query.length >= 2 && !searching}<div class="empty">Nichts gefunden.</div>{/if}
+				{#if query.length >= 2 && !searching}<div class="empty">{T('Nichts gefunden.')}</div>{/if}
 			{/each}
 		</div>
 	{/if}

@@ -1,13 +1,15 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api';
 	import { live, toast, toastError } from '#lib/state.svelte';
 	import type { AppConfig, Setting } from '#lib/types';
-	import { MonitorPlay, Link, ShieldCheck, SlidersHorizontal, Search, Save, TriangleAlert, Check, Cpu, Server, Container, Zap, Info, Package } from '@lucide/svelte';
+	import { MonitorPlay, Link, ShieldCheck, SlidersHorizontal, Search, Save, TriangleAlert, Check, Cpu, Server, Container, Zap, Info, Package, Languages } from '@lucide/svelte';
 	import Packages from './Packages.svelte';
 	import Webif from './Webif.svelte';
+	import Language from './Language.svelte';
 
-	let tab = $state<'stream' | 'conn' | 'expert' | 'pkg' | 'about'>('stream');
+	let tab = $state<'stream' | 'conn' | 'expert' | 'pkg' | 'lang' | 'about'>('stream');
 	let cfg = $state<AppConfig | null>(null);
 	let piconText = $state('');
 	let newPassword = $state('');
@@ -32,7 +34,7 @@
 			newPassword = '';
 			cfg = await api.config();
 			live.app = await api.app();
-			toast('Einstellungen gespeichert', 'ok');
+			toast(T('Einstellungen gespeichert'), 'ok');
 		} catch (e) {
 			toastError(e);
 		} finally {
@@ -45,7 +47,7 @@
 		cfg.password = '-';
 		await api.saveConfig(cfg).catch(toastError);
 		cfg = await api.config();
-		toast('Passwortschutz entfernt', 'ok');
+		toast(T('Passwortschutz entfernt'), 'ok');
 	}
 
 	const modes = [
@@ -92,7 +94,7 @@
 	async function reloadLists() {
 		try {
 			await api.bq.reload();
-			toast('Senderlisten neu geladen', 'ok');
+			toast(T('Senderlisten neu geladen'), 'ok');
 		} catch (e) {
 			toastError(e);
 		}
@@ -102,93 +104,94 @@
 <div class="page">
 	<div class="page-head">
 		<div class="grow">
-			<h1>Einstellungen</h1>
-			<p>NextWebif und Receiver konfigurieren</p>
+			<h1>{T('Einstellungen')}</h1>
+			<p>{T('NextWebif und Receiver konfigurieren')}</p>
 		</div>
 	</div>
 
 	<div class="layout">
 		<nav class="tabs panel">
-			<button class:on={tab === 'stream'} onclick={() => (tab = 'stream')}><MonitorPlay size={18} /> Streaming</button>
-			<button class:on={tab === 'conn'} onclick={() => (tab = 'conn')}><Link size={18} /> Verbindung &amp; Sicherheit</button>
-			<button class:on={tab === 'expert'} onclick={() => (tab = 'expert')}><SlidersHorizontal size={18} /> Receiver (Experte)</button>
-			<button class:on={tab === 'pkg'} onclick={() => (tab = 'pkg')}><Package size={18} /> Pakete</button>
-			<button class:on={tab === 'about'} onclick={() => (tab = 'about')}><Info size={18} /> Über</button>
+			<button class:on={tab === 'stream'} onclick={() => (tab = 'stream')}><MonitorPlay size={18} /> {T('Streaming')}</button>
+			<button class:on={tab === 'conn'} onclick={() => (tab = 'conn')}><Link size={18} /> {T('Verbindung & Sicherheit')}</button>
+			<button class:on={tab === 'expert'} onclick={() => (tab = 'expert')}><SlidersHorizontal size={18} /> {T('Receiver (Experte)')}</button>
+			<button class:on={tab === 'pkg'} onclick={() => (tab = 'pkg')}><Package size={18} /> {T('Pakete')}</button>
+			<button class:on={tab === 'lang'} onclick={() => (tab = 'lang')}><Languages size={18} /> {T('Sprache')}</button>
+			<button class:on={tab === 'about'} onclick={() => (tab = 'about')}><Info size={18} /> {T('Über')}</button>
 		</nav>
 
 		<div class="content">
 			{#if cfg && tab === 'stream'}
 				<section class="panel sec">
-					<h2>Stream-Modus</h2>
-					<p class="muted small">Standard für Live-TV im Browser. Im Player lässt sich der Modus jederzeit umschalten.</p>
+					<h2>{T('Stream-Modus')}</h2>
+					<p class="muted small">{T('Standard für Live-TV im Browser. Im Player lässt sich der Modus jederzeit umschalten.')}</p>
 					<div class="modes">
 						{#each modes as m}
 							<button class="mode" class:on={cfg.stream.mode === m.id} onclick={() => cfg && (cfg.stream.mode = m.id)}>
-								<div class="row"><m.icon size={18} /><b>{m.title}</b>{#if cfg.stream.mode === m.id}<Check size={16} class="tick" />{/if}</div>
-								<span class="small muted">{m.text}</span>
+								<div class="row"><m.icon size={18} /><b>{T(m.title)}</b>{#if cfg.stream.mode === m.id}<Check size={16} class="tick" />{/if}</div>
+								<span class="small muted">{T(m.text)}</span>
 								{#if m.id === 'ffmpeg'}
-									<span class="chip {live.app?.ffmpeg ? 'ok' : 'warn'}" style="margin-top:6px">{live.app?.ffmpeg ? 'ffmpeg gefunden' : 'ffmpeg fehlt – opkg install ffmpeg'}</span>
+									<span class="chip {live.app?.ffmpeg ? 'ok' : 'warn'}" style="margin-top:6px">{live.app?.ffmpeg ? T('ffmpeg gefunden') : T('ffmpeg fehlt – opkg install ffmpeg')}</span>
 								{/if}
 							</button>
 						{/each}
 					</div>
 				</section>
 				<section class="panel sec">
-					<h2>Details</h2>
+					<h2>{T('Details')}</h2>
 					<div class="form">
-						<label class="field">Stream-Port der Box <input class="input" type="number" bind:value={cfg.stream.port} /></label>
-						<label class="field">Transcoding-Port <input class="input" type="number" bind:value={cfg.stream.transcodePort} /></label>
-						<label class="field">ffmpeg-Pfad <input class="input mono" bind:value={cfg.stream.ffmpegPath} /></label>
-						<label class="field">Audio-Bitrate (AAC) <input class="input" bind:value={cfg.stream.audioBitrate} /></label>
-						<label class="field span">Externer Dienst – URL-Vorlage
+						<label class="field">{T('Stream-Port der Box')} <input class="input" type="number" bind:value={cfg.stream.port} /></label>
+						<label class="field">{T('Transcoding-Port')} <input class="input" type="number" bind:value={cfg.stream.transcodePort} /></label>
+						<label class="field">{T('ffmpeg-Pfad')} <input class="input mono" bind:value={cfg.stream.ffmpegPath} /></label>
+						<label class="field">{T('Audio-Bitrate (AAC)')} <input class="input" bind:value={cfg.stream.audioBitrate} /></label>
+						<label class="field span">{T('Externer Dienst – URL-Vorlage')}
 							<input class="input mono" bind:value={cfg.stream.externalUrl} />
-							<span class="tiny dim"><code>{'{url}'}</code> = Stream-URL der Box, <code>{'{ref}'}</code> = Service-Referenz. Ein passendes Docker-Setup liegt im Projekt unter <code>docker/</code>.</span>
+							<span class="tiny dim"><code>{'{url}'}</code> {T('= Stream-URL der Box,')} <code>{'{ref}'}</code> {T('= Service-Referenz. Ein passendes Docker-Setup liegt im Projekt unter')} <code>{T('docker/')}</code>.</span>
 						</label>
-						<label class="field span">Öffentlicher Hostname für VLC-Playlists
-							<input class="input" placeholder="leer = Adresse aus dem Browser" bind:value={cfg.stream.publicHost} />
+						<label class="field span">{T('Öffentlicher Hostname für VLC-Playlists')}
+							<input class="input" placeholder={T('leer = Adresse aus dem Browser')} bind:value={cfg.stream.publicHost} />
 						</label>
 					</div>
-					<div class="row foot"><span class="spacer"></span><button class="btn primary" disabled={saving} onclick={saveCfg}><Save size={16} /> Speichern</button></div>
+					<div class="row foot"><span class="spacer"></span><button class="btn primary" disabled={saving} onclick={saveCfg}><Save size={16} /> {T('Speichern')}</button></div>
 				</section>
 			{:else if cfg && tab === 'conn'}
 				<Webif />
 				<section class="panel sec">
-					<h2>Verbindung zu enigma2</h2>
-					<p class="muted small">Aktiv: <b>{live.app?.adapter === 'bridge' ? 'NextWebif-Bridge (direkt in enigma2)' : live.app?.adapter === 'openwebif' ? 'OpenWebif' : live.app?.adapter}</b></p>
+					<h2>{T('Verbindung zu enigma2')}</h2>
+					<p class="muted small">{T('Aktiv:')} <b>{live.app?.adapter === 'bridge' ? T('NextWebif-Bridge (direkt in enigma2)') : live.app?.adapter === 'openwebif' ? 'OpenWebif' : live.app?.adapter}</b></p>
 					<div class="seg" style="margin:6px 0 4px">
-						<button class:on={cfg.backend === 'auto'} onclick={() => cfg && (cfg.backend = 'auto')}>Automatisch</button>
-						<button class:on={cfg.backend === 'bridge'} onclick={() => cfg && (cfg.backend = 'bridge')}>Nur Bridge</button>
-						<button class:on={cfg.backend === 'openwebif'} onclick={() => cfg && (cfg.backend = 'openwebif')}>Nur OpenWebif</button>
+						<button class:on={cfg.backend === 'auto'} onclick={() => cfg && (cfg.backend = 'auto')}>{T('Automatisch')}</button>
+						<button class:on={cfg.backend === 'bridge'} onclick={() => cfg && (cfg.backend = 'bridge')}>{T('Nur Bridge')}</button>
+						<button class:on={cfg.backend === 'openwebif'} onclick={() => cfg && (cfg.backend = 'openwebif')}>{T('Nur OpenWebif')}</button>
 					</div>
-					<p class="tiny dim">„Automatisch“ nutzt die eingebaute Bridge und weicht auf OpenWebif aus, falls sie nicht läuft oder etwas nicht unterstützt. Wirkt nach einem Neustart von NextWebif.</p>
-					<p class="muted small" style="margin-top:14px">OpenWebif (nur als Ausweichlösung nötig): Läuft NextWebif auf der Box, bleibt hier <code>http://127.0.0.1</code>. Änderungen gelten nach einem Neustart von NextWebif.</p>
+					<p class="tiny dim">{T('„Automatisch“ nutzt die eingebaute Bridge und weicht auf OpenWebif aus, falls sie nicht läuft oder etwas nicht unterstützt. Wirkt nach einem Neustart von NextWebif.')}</p>
+					<p class="muted small" style="margin-top:14px">{T('OpenWebif (nur als Ausweichlösung nötig): Läuft NextWebif auf der Box, bleibt hier')} <code>{T('http://127.0.0.1')}</code>{T('. Änderungen gelten nach einem Neustart von NextWebif.')}</p>
 					<div class="form">
-						<label class="field span">OpenWebif-Adresse <input class="input mono" bind:value={cfg.openwebifUrl} /></label>
-						<label class="field">Benutzer <input class="input" autocomplete="off" bind:value={cfg.openwebifUser} /></label>
-						<label class="field">Passwort <input class="input" type="password" autocomplete="new-password" placeholder="unverändert" bind:value={cfg.openwebifPassword} /></label>
-						<label class="field">Einstellungsordner <input class="input mono" bind:value={cfg.settingsDir} /></label>
-						<label class="field">Backup-Ordner <input class="input mono" bind:value={cfg.backupDir} /></label>
-						<label class="field span">Picon-Ordner (einer pro Zeile) <textarea class="input mono" rows="4" bind:value={piconText}></textarea></label>
-						<label class="row small span"><span class="switch"><input type="checkbox" bind:checked={cfg.autoReload} /><span></span></span> Senderlisten nach dem Speichern automatisch auf dem Receiver neu laden</label>
+						<label class="field span">{T('OpenWebif-Adresse')} <input class="input mono" bind:value={cfg.openwebifUrl} /></label>
+						<label class="field">{T('Benutzer')} <input class="input" autocomplete="off" bind:value={cfg.openwebifUser} /></label>
+						<label class="field">{T('Passwort')} <input class="input" type="password" autocomplete="new-password" placeholder={T('unverändert')} bind:value={cfg.openwebifPassword} /></label>
+						<label class="field">{T('Einstellungsordner')} <input class="input mono" bind:value={cfg.settingsDir} /></label>
+						<label class="field">{T('Backup-Ordner')} <input class="input mono" bind:value={cfg.backupDir} /></label>
+						<label class="field span">{T('Picon-Ordner (einer pro Zeile)')} <textarea class="input mono" rows="4" bind:value={piconText}></textarea></label>
+						<label class="row small span"><span class="switch"><input type="checkbox" bind:checked={cfg.autoReload} /><span></span></span> {T('Senderlisten nach dem Speichern automatisch auf dem Receiver neu laden')}</label>
 					</div>
 				</section>
 				<section class="panel sec">
-					<h2><ShieldCheck size={18} /> Zugriffsschutz</h2>
-					<p class="muted small">{cfg.passwordSet ? 'Die Oberfläche ist mit einem Passwort geschützt.' : 'Ohne Passwort kann jeder im Heimnetz die Box steuern.'}</p>
+					<h2><ShieldCheck size={18} /> {T('Zugriffsschutz')}</h2>
+					<p class="muted small">{cfg.passwordSet ? T('Die Oberfläche ist mit einem Passwort geschützt.') : T('Ohne Passwort kann jeder im Heimnetz die Box steuern.')}</p>
 					<div class="row wrap">
-						<input class="input" type="password" autocomplete="new-password" placeholder={cfg.passwordSet ? 'Neues Passwort' : 'Passwort festlegen'} bind:value={newPassword} />
-						{#if cfg.passwordSet}<button class="btn danger" onclick={removePassword}>Schutz entfernen</button>{/if}
+						<input class="input" type="password" autocomplete="new-password" placeholder={cfg.passwordSet ? T('Neues Passwort') : T('Passwort festlegen')} bind:value={newPassword} />
+						{#if cfg.passwordSet}<button class="btn danger" onclick={removePassword}>{T('Schutz entfernen')}</button>{/if}
 					</div>
-					<div class="row foot"><span class="spacer"></span><button class="btn primary" disabled={saving} onclick={saveCfg}><Save size={16} /> Speichern</button></div>
+					<div class="row foot"><span class="spacer"></span><button class="btn primary" disabled={saving} onclick={saveCfg}><Save size={16} /> {T('Speichern')}</button></div>
 				</section>
 			{:else if tab === 'expert'}
 				<section class="panel sec">
-					<div class="warn row"><TriangleAlert size={18} /><span class="small">Direkter Zugriff auf alle enigma2-Einstellungen (<code>config.*</code>). Falsche Werte können den Receiver beeinträchtigen. Änderungen werden sofort gespeichert.</span></div>
+					<div class="warn row"><TriangleAlert size={18} /><span class="small">{T('Direkter Zugriff auf alle enigma2-Einstellungen (')}<code>{T('config.*')}</code>{T('). Falsche Werte können den Receiver beeinträchtigen. Änderungen werden sofort gespeichert.')}</span></div>
 					<div class="search" style="margin:14px 0">
 						<Search size={16} />
-						<input class="input" placeholder="Einstellung suchen, z. B. hdmi, timeshift, epg, Nims …" bind:value={sq} />
+						<input class="input" placeholder={T('Einstellung suchen, z. B. hdmi, timeshift, epg, Nims …')} bind:value={sq} />
 					</div>
-					<div class="tiny dim">{filtered.length} von {settings.length} Einstellungen{filtered.length > 600 ? ' – Suche eingrenzen, um alle zu sehen' : ''}</div>
+					<div class="tiny dim">{filtered.length} {T('von')} {settings.length} {T('Einstellungen')}{filtered.length > 600 ? T(' – Suche eingrenzen, um alle zu sehen') : ''}</div>
 					{#each grouped as [sec, items]}
 						<h3 class="group">{sec}</h3>
 						<div class="settings">
@@ -199,7 +202,7 @@
 										<label class="switch"><input type="checkbox" checked={s.value.toLowerCase() === 'true'} onchange={(e) => saveSetting(s, (e.target as HTMLInputElement).checked ? 'true' : 'false')} /><span></span></label>
 									{:else}
 										<input class="input sm mono val" value={edits[s.key] ?? s.value} oninput={(e) => (edits[s.key] = (e.target as HTMLInputElement).value)} onkeydown={(e) => e.key === 'Enter' && saveSetting(s, edits[s.key] ?? s.value)} />
-										<button class="btn sm icon" class:primary={edits[s.key] !== undefined && edits[s.key] !== s.value} disabled={edits[s.key] === undefined || edits[s.key] === s.value} onclick={() => saveSetting(s, edits[s.key])} title="Übernehmen"><Check size={15} /></button>
+										<button class="btn sm icon" class:primary={edits[s.key] !== undefined && edits[s.key] !== s.value} disabled={edits[s.key] === undefined || edits[s.key] === s.value} onclick={() => saveSetting(s, edits[s.key])} title={T('Übernehmen')}><Check size={15} /></button>
 									{/if}
 								</div>
 							{/each}
@@ -208,13 +211,15 @@
 				</section>
 			{:else if tab === 'pkg'}
 				<Packages />
+			{:else if tab === 'lang'}
+				<Language />
 			{:else if tab === 'about'}
 				<section class="panel sec">
 					<h2>NextWebif {live.app?.version}</h2>
-					<p class="muted">Moderne Weboberfläche für enigma2/OpenATV. Adapter: <b>{live.app?.adapter}</b>{live.app?.mock ? ' (Demo-Modus mit simuliertem Receiver)' : ''}.</p>
+					<p class="muted">{T('Moderne Weboberfläche für enigma2-Receiver. Adapter:')} <b>{live.app?.adapter}</b>{live.app?.mock ? T(' (Demo-Modus mit simuliertem Receiver)') : ''}.</p>
 					<div class="row wrap">
-						<button class="btn" onclick={reloadLists}>Senderlisten neu laden</button>
-						<button class="btn" onclick={() => api.power(3).then(() => toast('GUI wird neu gestartet', 'ok')).catch(toastError)}>enigma2-GUI neu starten</button>
+						<button class="btn" onclick={reloadLists}>{T('Senderlisten neu laden')}</button>
+						<button class="btn" onclick={() => api.power(3).then(() => toast(T('GUI wird neu gestartet'), 'ok')).catch(toastError)}>{T('enigma2-GUI neu starten')}</button>
 					</div>
 				</section>
 			{/if}

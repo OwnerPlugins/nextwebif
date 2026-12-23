@@ -1,3 +1,4 @@
+import { T as tr } from './i18n/index.svelte';
 import type {
 	AppConfig, AppInfo, BackupInfo, Bouquet, BqEntry, BqFile, BqSummary, CatalogService, DeviceInfo,
 	EpgEvent, MovieList, PkgJob, Service, WebifStatus, WebUI, Setting, Signal, Status, Timer, Tuner
@@ -22,7 +23,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
 	try {
 		res = await fetch('/api' + path, init);
 	} catch {
-		throw new ApiError(0, 'NextWebif ist nicht erreichbar');
+		throw new ApiError(0, tr('NextWebif ist nicht erreichbar'));
 	}
 	const text = await res.text();
 	if (res.status === 401 && path !== '/login') auth.needed = true;
@@ -63,6 +64,7 @@ export const api = {
 	key: (code: number, long = false) => req('POST', '/key', { code, long }),
 	volume: (action: string) => req('POST', '/volume', { action }),
 	power: (state: number) => req('POST', '/power', { state }),
+	setLanguage: (language: string) => req('PUT', '/language', { language }),
 	webuis: () => req<WebUI[]>('GET', '/webuis'),
 	webif: {
 		get: () => req<WebifStatus>('GET', '/webif'),

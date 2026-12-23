@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -366,6 +367,21 @@ func (s *Server) routes() {
 	s.streamRoutes()
 	s.bouquetRoutes()
 	s.packageRoutes()
+	m.HandleFunc("PUT /api/language", func(w http.ResponseWriter, r *http.Request) {
+		var v struct {
+			Language string `json:"language"`
+		}
+		if err := decode(r, &v); err != nil {
+			fail(w, err)
+			return
+		}
+		if !regexp.MustCompile(`^(auto|[a-z]{2})$`).MatchString(v.Language) {
+			fail(w, fmt.Errorf("%w: language", errBadRequest))
+			return
+		}
+		s.Cfg.Language = v.Language
+		ok(w, nil, s.Cfg.Save())
+	})
 	m.HandleFunc("GET /api/webif", s.handleWebifGet)
 	m.HandleFunc("GET /api/webuis", s.handleWebUIs)
 	m.HandleFunc("PUT /api/webif", s.handleWebifPut)
@@ -386,6 +402,7 @@ func (s *Server) handleApp(w http.ResponseWriter, r *http.Request) {
 		"version":       Version,
 		"adapter":       s.E2.Name(),
 		"mock":          s.Cfg.Mock,
+		"language":      firstStr(s.Cfg.Language, "auto"),
 		"bouquetEditor": s.Store != nil && s.Store.Available(),
 		"streamMode":    s.Cfg.Stream.Mode,
 		"ffmpeg":        ffErr == nil,

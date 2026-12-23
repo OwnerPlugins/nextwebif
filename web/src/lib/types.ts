@@ -1,5 +1,6 @@
 export interface AppInfo {
 	name: string;
+	language?: string;
 	version: string;
 	adapter: string;
 	mock: boolean;

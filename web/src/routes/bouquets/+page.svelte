@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onMount } from 'svelte';
 	import { api, urls } from '#lib/api';
 	import { live, toast, toastError } from '#lib/state.svelte';
 	import type { BackupInfo, BqEntry, BqSummary, CatalogService } from '#lib/types';
-	import { fmtBytes, uid } from '#lib/util';
+	import { fmtBytes, fmtDateTime, uid } from '#lib/util';
 	import { sortable } from '#lib/sortable';
 	import Picon from '#lib/components/Picon.svelte';
 	import Modal from '#lib/components/Modal.svelte';
@@ -127,7 +128,7 @@
 		try {
 			await api.bq.save(file, name, entries);
 			saved = JSON.stringify({ name, e: strip(entries) });
-			toast(`„${name}“ gespeichert${live.app?.mock ? '' : ' – Receiver lädt die Senderliste neu'}`, 'ok');
+			toast(T('„{name}“ gespeichert', { name }) + (live.app?.mock ? '' : ' – ' + T('Receiver lädt die Senderliste neu')), 'ok');
 			await loadLists();
 			catalog = await api.bq.catalog();
 		} catch (e) {
@@ -182,12 +183,12 @@
 		const pos = at ?? (selected.size ? Math.max(...[...selected].map((u) => entries.findIndex((e) => e.uid === u))) + 1 : entries.length);
 		entries.splice(pos, 0, ...items);
 		const dup = items.filter((i) => entries.filter((e) => e.ref === i.ref).length > 1).length;
-		toast(`${items.length} Sender hinzugefügt${dup ? ` (${dup} doppelt)` : ''}`, dup ? 'info' : 'ok', 2000);
+		toast(T('{n} Sender hinzugefügt', { n: items.length }) + (dup ? ' ' + T('({n} doppelt)', { n: dup }) : ''), dup ? 'info' : 'ok', 2000);
 	}
 
 	function addMarker() {
 		snap();
-		const m: BqEntry = { type: 'marker', ref: '1:64:0:0:0:0:0:0:0:0::Neuer Abschnitt', name: 'Neuer Abschnitt', uid: uid() };
+		const m: BqEntry = { type: 'marker', ref: '1:64:0:0:0:0:0:0:0:0::Neuer Abschnitt', name: T('Neuer Abschnitt'), uid: uid() };
 		const pos = selected.size ? Math.min(...[...selected].map((u) => entries.findIndex((e) => e.uid === u))) : 0;
 		entries.splice(pos, 0, m);
 		startEdit(m);
@@ -199,7 +200,7 @@
 		const n = selected.size;
 		entries = entries.filter((e) => !selected.has(e.uid!));
 		selected = new Set();
-		toast(`${n} Einträge entfernt`, 'info', 2000);
+		toast(T('{n} Einträge entfernt', { n }), 'info', 2000);
 	}
 
 	function removeOne(e: BqEntry) {
@@ -230,7 +231,7 @@
 			seen.add(e.ref);
 			return true;
 		});
-		toast(`${before - entries.length} Duplikate entfernt`, 'ok', 2500);
+		toast(T('{n} Duplikate entfernt', { n: before - entries.length }), 'ok', 2500);
 	}
 
 	function sortSections(by: 'name' | 'provider' | 'quality') {
@@ -308,7 +309,7 @@
 				await api.bq.save(file, name, entries);
 				saved = JSON.stringify({ name, e: strip(entries) });
 			}
-			toast(`${items.length} Sender nach „${dest.name}“ ${mode === 'move' ? 'verschoben' : 'kopiert'}`, 'ok');
+			toast(T(mode === 'move' ? '{n} Sender nach „{name}“ verschoben' : '{n} Sender nach „{name}“ kopiert', { n: items.length, name: dest.name }), 'ok');
 			loadLists();
 		} catch (e) {
 			toastError(e);
@@ -353,7 +354,7 @@
 		deleteFile = null;
 		try {
 			await api.bq.remove(f.file);
-			toast(`„${f.name}“ gelöscht (Backup vorhanden)`, 'ok');
+			toast(T('„{name}“ gelöscht (Backup vorhanden)', { name: f.name }), 'ok');
 			await loadLists();
 			if (f.file === file) {
 				file = '';
@@ -384,7 +385,7 @@
 		else lists.tv = arr;
 		try {
 			await api.bq.order(radio, arr.map((b) => b.file));
-			toast('Reihenfolge gespeichert', 'ok', 1500);
+			toast(T('Reihenfolge gespeichert'), 'ok', 1500);
 		} catch (e) {
 			toastError(e);
 			loadLists();
@@ -403,7 +404,7 @@
 	async function createBackup() {
 		try {
 			const r = await api.bq.backup('manuell');
-			toast(`Backup erstellt: ${r.name}`, 'ok');
+			toast(T('Backup erstellt: {name}', { name: r.name }), 'ok');
 			backups = await api.bq.backups();
 		} catch (e) {
 			toastError(e);
@@ -412,7 +413,7 @@
 	async function restore(b: BackupInfo) {
 		try {
 			const r = await api.bq.restore(b.name);
-			toast(`${r.files} Dateien wiederhergestellt`, 'ok');
+			toast(T('{n} Dateien wiederhergestellt', { n: r.files }), 'ok');
 			backupsOpen = false;
 			await reloadAll();
 		} catch (e) {
@@ -433,7 +434,7 @@
 		if (!f) return;
 		try {
 			const r = await api.bq.importFile(f);
-			toast(`${r.files} Dateien importiert (vorher wurde ein Backup erstellt)`, 'ok');
+			toast(T('{n} Dateien importiert (vorher wurde ein Backup erstellt)', { n: r.files }), 'ok');
 			await reloadAll();
 		} catch (e) {
 			toastError(e);
@@ -443,7 +444,7 @@
 	async function reloadReceiver() {
 		try {
 			await api.bq.reload();
-			toast('Receiver hat die Senderlisten neu geladen', 'ok');
+			toast(T('Receiver hat die Senderlisten neu geladen'), 'ok');
 		} catch (e) {
 			toastError(e);
 		}
@@ -536,16 +537,16 @@
 <div class="page bq">
 	<div class="page-head">
 		<div class="grow">
-			<h1>Bouquet-Editor</h1>
-			<p>Senderlisten direkt auf dem Receiver bearbeiten · Drag &amp; Drop, Mehrfachauswahl, Undo</p>
+			<h1>{T('Bouquet-Editor')}</h1>
+			<p>{T('Senderlisten direkt auf dem Receiver bearbeiten · Drag & Drop, Mehrfachauswahl, Undo')}</p>
 		</div>
 		{#if !unavailable}
 			<div class="row wrap">
-				<button class="btn" onclick={openBackups}><Archive size={16} /> Backups</button>
-				<a class="btn" href={urls.export()}><Download size={16} /> Export</a>
-				<button class="btn" onclick={() => importInput?.click()}><Upload size={16} /> Import</button>
+				<button class="btn" onclick={openBackups}><Archive size={16} /> {T('Backups')}</button>
+				<a class="btn" href={urls.export()}><Download size={16} /> {T('Export')}</a>
+				<button class="btn" onclick={() => importInput?.click()}><Upload size={16} /> {T('Import')}</button>
 				<input type="file" accept=".tar.gz,.tgz,application/gzip" hidden bind:this={importInput} onchange={importArchive} />
-				<button class="btn" onclick={reloadReceiver} title="enigma2 lädt lamedb und Bouquets neu"><RefreshCw size={16} /> Auf Receiver neu laden</button>
+				<button class="btn" onclick={reloadReceiver} title={T('enigma2 lädt lamedb und Bouquets neu')}><RefreshCw size={16} /> {T('Auf Receiver neu laden')}</button>
 			</div>
 		{/if}
 	</div>
@@ -553,14 +554,14 @@
 	{#if unavailable}
 		<div class="panel empty">
 			<TriangleAlert size={36} />
-			<h2>Bouquet-Editor nicht verfügbar</h2>
+			<h2>{T('Bouquet-Editor nicht verfügbar')}</h2>
 			<p class="muted" style="max-width:520px">{unavailable}</p>
 		</div>
 	{:else}
 		<div class="seg show-sm mtabs">
-			<button class:on={tab === 'list'} onclick={() => (tab = 'list')}>Bouquets</button>
-			<button class:on={tab === 'edit'} onclick={() => (tab = 'edit')}>Inhalt</button>
-			<button class:on={tab === 'catalog'} onclick={() => (tab = 'catalog')}>Alle Sender</button>
+			<button class:on={tab === 'list'} onclick={() => (tab = 'list')}>{T('Bouquets')}</button>
+			<button class:on={tab === 'edit'} onclick={() => (tab = 'edit')}>{T('Inhalt')}</button>
+			<button class:on={tab === 'catalog'} onclick={() => (tab = 'catalog')}>{T('Alle Sender')}</button>
 		</div>
 
 		<div class="cols" data-tab={tab}>
@@ -569,7 +570,7 @@
 				<div class="pad">
 					<div class="seg full">
 						<button class:on={!radio} onclick={() => (radio = false)}><Tv size={15} /> TV <span class="dim">{lists.tv.length}</span></button>
-						<button class:on={radio} onclick={() => (radio = true)}><Radio size={15} /> Radio <span class="dim">{lists.radio.length}</span></button>
+						<button class:on={radio} onclick={() => (radio = true)}><Radio size={15} /> {T('Radio')} <span class="dim">{lists.radio.length}</span></button>
 					</div>
 				</div>
 				<div class="bitems" use:sortable={{ handle: '.grip', onMove: reorderBouquets }}>
@@ -578,20 +579,20 @@
 							<span class="grip"><GripVertical size={15} /></span>
 							<button class="bname" onclick={() => choose(b.file)}>
 								<span class="ellipsis">{b.name}</span>
-								<span class="tiny dim">{b.count} Sender</span>
+								<span class="tiny dim">{b.count} {T('Sender')}</span>
 							</button>
 							<div class="bact">
-								<button class="btn ghost icon sm" title="Umbenennen" onclick={() => { renameFile = b; renameText = b.name; }}><Pencil size={14} /></button>
-								<button class="btn ghost icon sm" title={b.hidden ? 'Einblenden' : 'Ausblenden'} onclick={() => toggleHidden(b)}>
+								<button class="btn ghost icon sm" title={T('Umbenennen')} onclick={() => { renameFile = b; renameText = b.name; }}><Pencil size={14} /></button>
+								<button class="btn ghost icon sm" title={b.hidden ? T('Einblenden') : T('Ausblenden')} onclick={() => toggleHidden(b)}>
 									{#if b.hidden}<EyeOff size={14} />{:else}<Eye size={14} />{/if}
 								</button>
-								<button class="btn ghost icon sm" title="Löschen" onclick={() => (deleteFile = b)}><Trash2 size={14} /></button>
+								<button class="btn ghost icon sm" title={T('Löschen')} onclick={() => (deleteFile = b)}><Trash2 size={14} /></button>
 							</div>
 						</div>
 					{/each}
 				</div>
 				<div class="pad">
-					<button class="btn full" onclick={() => (newOpen = true)}><Plus size={16} /> Neues Bouquet</button>
+					<button class="btn full" onclick={() => (newOpen = true)}><Plus size={16} /> {T('Neues Bouquet')}</button>
 				</div>
 			</aside>
 
@@ -599,45 +600,45 @@
 			<section class="panel editor">
 				{#if file}
 					<div class="ehead">
-						<input class="title-input" bind:value={name} onfocus={snap} aria-label="Name des Bouquets" />
-						<span class="chip">{serviceCount} Sender</span>
-						{#if dupes.size}<span class="chip warn" title="Doppelte Sender"><CopyX size={12} /> {dupes.size}</span>{/if}
+						<input class="title-input" bind:value={name} onfocus={snap} aria-label={T('Name des Bouquets')} />
+						<span class="chip">{serviceCount} {T('Sender')}</span>
+						{#if dupes.size}<span class="chip warn" title={T('Doppelte Sender')}><CopyX size={12} /> {dupes.size}</span>{/if}
 						<span class="spacer"></span>
-						<button class="btn icon sm" disabled={!canUndo} onclick={undo} title="Rückgängig (Strg+Z)"><Undo2 size={16} /></button>
-						<button class="btn icon sm" disabled={!canRedo} onclick={redo} title="Wiederholen (Strg+Y)"><Redo2 size={16} /></button>
-						<button class="btn primary sm save" disabled={!dirty || saving} onclick={save} title="Speichern (Strg+S)">
-							<Save size={15} /> {saving ? 'Speichere …' : dirty ? 'Speichern' : 'Gespeichert'}
+						<button class="btn icon sm" disabled={!canUndo} onclick={undo} title={T('Rückgängig (Strg+Z)')}><Undo2 size={16} /></button>
+						<button class="btn icon sm" disabled={!canRedo} onclick={redo} title={T('Wiederholen (Strg+Y)')}><Redo2 size={16} /></button>
+						<button class="btn primary sm save" disabled={!dirty || saving} onclick={save} title={T('Speichern (Strg+S)')}>
+							<Save size={15} /> {saving ? T('Speichere …') : dirty ? T('Speichern') : T('Gespeichert')}
 						</button>
 					</div>
 					<div class="etools">
 						<div class="search grow">
 							<Search size={15} />
-							<input class="input sm" placeholder="In diesem Bouquet filtern" bind:value={filter} />
+							<input class="input sm" placeholder={T('In diesem Bouquet filtern')} bind:value={filter} />
 						</div>
-						<button class="btn sm" onclick={addMarker}><Bookmark size={15} /> Abschnitt</button>
+						<button class="btn sm" onclick={addMarker}><Bookmark size={15} /> {T('Abschnitt')}</button>
 						<div class="pop">
-							<button class="btn sm" onclick={() => (sortOpen = !sortOpen)}><ArrowUpAZ size={15} /> Sortieren</button>
+							<button class="btn sm" onclick={() => (sortOpen = !sortOpen)}><ArrowUpAZ size={15} /> {T('Sortieren')}</button>
 							{#if sortOpen}
 								<div class="menu panel">
-									<button onclick={() => sortSections('name')}>Nach Name (A–Z)</button>
-									<button onclick={() => sortSections('provider')}>Nach Anbieter</button>
-									<button onclick={() => sortSections('quality')}>UHD/HD zuerst</button>
-									<div class="tiny dim" style="padding:6px 10px">Abschnitte bleiben erhalten.</div>
+									<button onclick={() => sortSections('name')}>{T('Nach Name (A–Z)')}</button>
+									<button onclick={() => sortSections('provider')}>{T('Nach Anbieter')}</button>
+									<button onclick={() => sortSections('quality')}>{T('UHD/HD zuerst')}</button>
+									<div class="tiny dim" style="padding:6px 10px">{T('Abschnitte bleiben erhalten.')}</div>
 								</div>
 							{/if}
 						</div>
-						{#if dupes.size}<button class="btn sm" onclick={dedupe}><CopyX size={15} /> Duplikate entfernen</button>{/if}
+						{#if dupes.size}<button class="btn sm" onclick={dedupe}><CopyX size={15} /> {T('Duplikate entfernen')}</button>{/if}
 					</div>
 
 					{#if selected.size}
 						<div class="selbar">
-							<b>{selected.size} ausgewählt</b>
-							<button class="btn sm ghost" onclick={() => shift(-1)} title="Nach oben (Alt+↑)"><ArrowUp size={15} /></button>
-							<button class="btn sm ghost" onclick={() => shift(1)} title="Nach unten (Alt+↓)"><ArrowDown size={15} /></button>
-							<button class="btn sm ghost" onclick={() => (target = { mode: 'move' })}><FolderInput size={15} /> Verschieben</button>
-							<button class="btn sm ghost" onclick={() => (target = { mode: 'copy' })}><Copy size={15} /> Kopieren</button>
+							<b>{selected.size} {T('ausgewählt')}</b>
+							<button class="btn sm ghost" onclick={() => shift(-1)} title={T('Nach oben (Alt+↑)')}><ArrowUp size={15} /></button>
+							<button class="btn sm ghost" onclick={() => shift(1)} title={T('Nach unten (Alt+↓)')}><ArrowDown size={15} /></button>
+							<button class="btn sm ghost" onclick={() => (target = { mode: 'move' })}><FolderInput size={15} /> {T('Verschieben')}</button>
+							<button class="btn sm ghost" onclick={() => (target = { mode: 'copy' })}><Copy size={15} /> {T('Kopieren')}</button>
 							<span class="spacer"></span>
-							<button class="btn sm danger" onclick={removeSelected}><Trash2 size={15} /> Entfernen</button>
+							<button class="btn sm danger" onclick={removeSelected}><Trash2 size={15} /> {T('Entfernen')}</button>
 							<button class="btn sm ghost icon" onclick={() => (selected = new Set())}><X size={15} /></button>
 						</div>
 					{/if}
@@ -676,37 +677,37 @@
 											<input class="input sm" style="width:100%" bind:value={editText} autofocus onblur={() => commitEdit(e)} onkeydown={(k) => { if (k.key === 'Enter') commitEdit(e); if (k.key === 'Escape') editing = null; }} />
 										{:else}
 											<button class="ename ellipsis" ondblclick={() => startEdit(e)} onclick={(ev) => toggleSel(e, ev)}>
-												{e.name}{#if e.custom}<span class="custom" title="Eigener Name"> ✎</span>{/if}
+												{e.name}{#if e.custom}<span class="custom" title={T('Eigener Name')}> ✎</span>{/if}
 											</button>
 											<div class="tiny dim ellipsis">
-												{#if e.type === 'stream'}IPTV-Stream{:else if e.missing}<span style="color:var(--warn)">Nicht in lamedb gefunden</span>{:else}{e.provider} · {e.orbital}{/if}
+												{#if e.type === 'stream'}{T('IPTV-Stream')}{:else if e.missing}<span style="color:var(--warn)">{T('Nicht in lamedb gefunden')}</span>{:else}{e.provider} · {e.orbital}{/if}
 											</div>
 										{/if}
 									</div>
 									<div class="chips hide-sm">
 										{#if e.quality === 'uhd'}<span class="chip uhd">UHD</span>{:else if e.quality === 'hd'}<span class="chip hd">HD</span>{/if}
 										{#if e.crypted}<span class="chip crypt"><Lock size={10} /></span>{/if}
-										{#if dupes.has(e.ref)}<span class="chip warn">doppelt</span>{/if}
+										{#if dupes.has(e.ref)}<span class="chip warn">{T('doppelt')}</span>{/if}
 									</div>
 								{/if}
 								<div class="eact">
-									<button class="btn ghost icon sm" onclick={() => startEdit(e)} title="Umbenennen"><Pencil size={14} /></button>
-									{#if e.custom}<button class="btn ghost icon sm" onclick={() => resetName(e)} title="Originalnamen wiederherstellen"><RotateCcw size={14} /></button>{/if}
-									<button class="btn ghost icon sm" onclick={() => removeOne(e)} title="Entfernen"><Trash2 size={14} /></button>
+									<button class="btn ghost icon sm" onclick={() => startEdit(e)} title={T('Umbenennen')}><Pencil size={14} /></button>
+									{#if e.custom}<button class="btn ghost icon sm" onclick={() => resetName(e)} title={T('Originalnamen wiederherstellen')}><RotateCcw size={14} /></button>{/if}
+									<button class="btn ghost icon sm" onclick={() => removeOne(e)} title={T('Entfernen')}><Trash2 size={14} /></button>
 								</div>
 							</div>
 						{:else}
 							<div class="empty">
 								<ListPlus size={34} strokeWidth={1.5} />
-								<div>{filter ? 'Kein Treffer.' : 'Dieses Bouquet ist leer. Ziehe Sender aus der rechten Liste hierher oder klicke auf +.'}</div>
+								<div>{filter ? T('Kein Treffer.') : T('Dieses Bouquet ist leer. Ziehe Sender aus der rechten Liste hierher oder klicke auf +.')}</div>
 							</div>
 						{/each}
 					</div>
 					<div class="efoot tiny dim hide-sm">
-						Ziehen am <GripVertical size={11} /> sortiert · Doppelklick benennt um · <kbd>Shift</kbd>-Klick wählt Bereiche · <kbd>Entf</kbd> entfernt · <kbd>Alt</kbd>+<kbd>↑↓</kbd> verschiebt · <kbd>Strg</kbd>+<kbd>S</kbd> speichert
+						{T('Ziehen am')} <GripVertical size={11} /> {T('sortiert · Doppelklick benennt um ·')} <kbd>{T('Shift')}</kbd>{T('-Klick wählt Bereiche ·')} <kbd>{T('Entf')}</kbd> {T('entfernt ·')} <kbd>{T('Alt')}</kbd>+<kbd>↑↓</kbd> {T('verschiebt ·')} <kbd>{T('Strg')}</kbd>+<kbd>S</kbd> {T('speichert')}
 					</div>
 				{:else}
-					<div class="empty">Wähle links ein Bouquet.</div>
+					<div class="empty">{T('Wähle links ein Bouquet.')}</div>
 				{/if}
 			</section>
 
@@ -714,34 +715,34 @@
 			<aside class="panel catalog">
 				<div class="pad col" style="gap:8px">
 					<div class="row">
-						<h3 class="grow">Alle Sender</h3>
+						<h3 class="grow">{T('Alle Sender')}</h3>
 						<span class="tiny dim">{cFiltered.length} / {catalog.length}</span>
 					</div>
 					<div class="search">
 						<Search size={15} />
-						<input class="input sm" placeholder="Name oder Anbieter" bind:value={cq} />
+						<input class="input sm" placeholder={T('Name oder Anbieter')} bind:value={cq} />
 					</div>
 					<div class="row">
 						<select class="input sm grow" bind:value={cKind}>
 							<option value="tv">TV</option>
-							<option value="radio">Radio</option>
-							<option value="all">Alle Typen</option>
+							<option value="radio">{T('Radio')}</option>
+							<option value="all">{T('Alle Typen')}</option>
 						</select>
 						<select class="input sm grow" bind:value={cSat}>
-							<option value="">Alle Satelliten</option>
+							<option value="">{T('Alle Satelliten')}</option>
 							{#each sats as s}<option value={s}>{s}</option>{/each}
 						</select>
 					</div>
 					<div class="row wrap filters">
 						<button class="btn sm" class:active={cHD} onclick={() => (cHD = !cHD)}>HD/UHD</button>
-						<button class="btn sm" class:active={cFTA} onclick={() => (cFTA = !cFTA)}>Free-TV</button>
-						<button class="btn sm" class:active={cUnused} onclick={() => (cUnused = !cUnused)} title="Sender, die in keinem Bouquet sind"><Filter size={13} /> Unbenutzt</button>
+						<button class="btn sm" class:active={cFTA} onclick={() => (cFTA = !cFTA)}>{T('Free-TV')}</button>
+						<button class="btn sm" class:active={cUnused} onclick={() => (cUnused = !cUnused)} title={T('Sender, die in keinem Bouquet sind')}><Filter size={13} /> {T('Unbenutzt')}</button>
 					</div>
 				</div>
 				{#if cSel.size}
 					<div class="selbar cat">
 						<b>{cSel.size}</b>
-						<button class="btn sm primary" onclick={() => { addServices([...cSel]); cSel = new Set(); }} disabled={!file}><Plus size={14} /> Hinzufügen</button>
+						<button class="btn sm primary" onclick={() => { addServices([...cSel]); cSel = new Set(); }} disabled={!file}><Plus size={14} /> {T('Hinzufügen')}</button>
 						<span class="spacer"></span>
 						<button class="btn sm ghost icon" onclick={() => (cSel = new Set())}><X size={15} /></button>
 					</div>
@@ -759,14 +760,14 @@
 							{#if c.quality === 'uhd'}<span class="chip uhd">UHD</span>{:else if c.quality === 'hd'}<span class="chip hd">HD</span>{/if}
 							{#if c.crypted}<Lock size={12} color="var(--warn)" />{/if}
 							{#if inBouquet.has(c.ref)}
-								<span class="incheck" title="Bereits in diesem Bouquet"><Check size={15} /></span>
+								<span class="incheck" title={T('Bereits in diesem Bouquet')}><Check size={15} /></span>
 							{:else}
-								<button class="btn ghost icon sm add" onclick={() => addServices([c.ref])} disabled={!file} title="Hinzufügen"><Plus size={16} /></button>
+								<button class="btn ghost icon sm add" onclick={() => addServices([c.ref])} disabled={!file} title={T('Hinzufügen')}><Plus size={16} /></button>
 							{/if}
 						</div>
 					{/each}
 					{#if cFiltered.length > cLimit}
-						<button class="btn sm ghost more" onclick={() => (cLimit += 300)}>Weitere {Math.min(300, cFiltered.length - cLimit)} anzeigen</button>
+						<button class="btn sm ghost more" onclick={() => (cLimit += 300)}>{T('Weitere')} {Math.min(300, cFiltered.length - cLimit)} {T('anzeigen')}</button>
 					{/if}
 				</div>
 			</aside>
@@ -775,37 +776,37 @@
 </div>
 
 <!-- ============ DIALOGS ============ -->
-<Modal bind:open={() => !!pendingFile, (v) => { if (!v) pendingFile = null; }} title="Ungespeicherte Änderungen" width={440}>
-	<p class="muted" style="margin:0">„{name}“ hat ungespeicherte Änderungen.</p>
+<Modal bind:open={() => !!pendingFile, (v) => { if (!v) pendingFile = null; }} title={T('Ungespeicherte Änderungen')} width={440}>
+	<p class="muted" style="margin:0">„{name}{T('“ hat ungespeicherte Änderungen.')}</p>
 	{#snippet footer()}
-		<button class="btn" onclick={() => { const f = pendingFile!; pendingFile = null; open(f); }}>Verwerfen</button>
-		<button class="btn primary" onclick={async () => { const f = pendingFile!; pendingFile = null; await save(); open(f); }}>Speichern &amp; wechseln</button>
+		<button class="btn" onclick={() => { const f = pendingFile!; pendingFile = null; open(f); }}>{T('Verwerfen')}</button>
+		<button class="btn primary" onclick={async () => { const f = pendingFile!; pendingFile = null; await save(); open(f); }}>{T('Speichern & wechseln')}</button>
 	{/snippet}
 </Modal>
 
-<Modal bind:open={newOpen} title="Neues {radio ? 'Radio' : 'TV'}-Bouquet" width={420}>
+<Modal bind:open={newOpen} title="Neues {radio ? T('Radio') : 'TV'}-Bouquet" width={420}>
 	<!-- svelte-ignore a11y_autofocus -->
-	<input class="input" style="width:100%" placeholder="Name, z. B. Kinder" bind:value={newName} autofocus onkeydown={(e) => e.key === 'Enter' && newName.trim() && createBouquet()} />
+	<input class="input" style="width:100%" placeholder={T('Name, z. B. Kinder')} bind:value={newName} autofocus onkeydown={(e) => e.key === 'Enter' && newName.trim() && createBouquet()} />
 	{#snippet footer()}
-		<button class="btn" onclick={() => (newOpen = false)}>Abbrechen</button>
-		<button class="btn primary" disabled={!newName.trim()} onclick={createBouquet}>Anlegen</button>
+		<button class="btn" onclick={() => (newOpen = false)}>{T('Abbrechen')}</button>
+		<button class="btn primary" disabled={!newName.trim()} onclick={createBouquet}>{T('Anlegen')}</button>
 	{/snippet}
 </Modal>
 
-<Modal bind:open={() => !!renameFile, (v) => { if (!v) renameFile = null; }} title="Bouquet umbenennen" width={420}>
+<Modal bind:open={() => !!renameFile, (v) => { if (!v) renameFile = null; }} title={T('Bouquet umbenennen')} width={420}>
 	<!-- svelte-ignore a11y_autofocus -->
 	<input class="input" style="width:100%" bind:value={renameText} autofocus onkeydown={(e) => e.key === 'Enter' && doRename()} />
 	{#snippet footer()}
-		<button class="btn" onclick={() => (renameFile = null)}>Abbrechen</button>
-		<button class="btn primary" disabled={!renameText.trim()} onclick={doRename}>Umbenennen</button>
+		<button class="btn" onclick={() => (renameFile = null)}>{T('Abbrechen')}</button>
+		<button class="btn primary" disabled={!renameText.trim()} onclick={doRename}>{T('Umbenennen')}</button>
 	{/snippet}
 </Modal>
 
-<Modal bind:open={() => !!deleteFile, (v) => { if (!v) deleteFile = null; }} title="Bouquet löschen?" width={440}>
-	<p class="muted" style="margin:0">„{deleteFile?.name}“ wird aus der Senderliste entfernt. Vorher wird automatisch ein Backup angelegt.</p>
+<Modal bind:open={() => !!deleteFile, (v) => { if (!v) deleteFile = null; }} title={T('Bouquet löschen?')} width={440}>
+	<p class="muted" style="margin:0">„{deleteFile?.name}{T('“ wird aus der Senderliste entfernt. Vorher wird automatisch ein Backup angelegt.')}</p>
 	{#snippet footer()}
-		<button class="btn" onclick={() => (deleteFile = null)}>Abbrechen</button>
-		<button class="btn danger" onclick={doDelete}><Trash2 size={15} /> Löschen</button>
+		<button class="btn" onclick={() => (deleteFile = null)}>{T('Abbrechen')}</button>
+		<button class="btn danger" onclick={doDelete}><Trash2 size={15} /> {T('Löschen')}</button>
 	{/snippet}
 </Modal>
 
@@ -817,26 +818,26 @@
 	</div>
 </Modal>
 
-<Modal bind:open={backupsOpen} title="Backups der Senderliste" width={640}>
-	<p class="muted small" style="margin-top:0">Vor Änderungen legt NextWebif automatisch Sicherungen an (höchstens alle 15 Minuten). Wiederherstellen überschreibt lamedb und alle Bouquets.</p>
+<Modal bind:open={backupsOpen} title={T('Backups der Senderliste')} width={640}>
+	<p class="muted small" style="margin-top:0">{T('Vor Änderungen legt NextWebif automatisch Sicherungen an (höchstens alle 15 Minuten). Wiederherstellen überschreibt lamedb und alle Bouquets.')}</p>
 	<div class="col" style="gap:6px">
 		{#each backups as b}
 			<div class="brow">
 				<Archive size={16} />
 				<div class="grow">
 					<div class="small ellipsis mono">{b.name}</div>
-					<div class="tiny dim">{new Date(b.created).toLocaleString('de-DE')} · {fmtBytes(b.size)}</div>
+					<div class="tiny dim">{fmtDateTime(b.created)} · {fmtBytes(b.size)}</div>
 				</div>
-				<a class="btn ghost icon sm" href={urls.backup(b.name)} title="Herunterladen"><Download size={15} /></a>
-				<button class="btn sm" onclick={() => restore(b)}><RotateCcw size={14} /> Wiederherstellen</button>
-				<button class="btn ghost icon sm" onclick={() => removeBackup(b)} title="Löschen"><Trash2 size={15} /></button>
+				<a class="btn ghost icon sm" href={urls.backup(b.name)} title={T('Herunterladen')}><Download size={15} /></a>
+				<button class="btn sm" onclick={() => restore(b)}><RotateCcw size={14} /> {T('Wiederherstellen')}</button>
+				<button class="btn ghost icon sm" onclick={() => removeBackup(b)} title={T('Löschen')}><Trash2 size={15} /></button>
 			</div>
 		{:else}
-			<div class="dim small">Noch keine Backups.</div>
+			<div class="dim small">{T('Noch keine Backups.')}</div>
 		{/each}
 	</div>
 	{#snippet footer()}
-		<button class="btn primary" onclick={createBackup}><Archive size={15} /> Jetzt sichern</button>
+		<button class="btn primary" onclick={createBackup}><Archive size={15} /> {T('Jetzt sichern')}</button>
 	{/snippet}
 </Modal>
 

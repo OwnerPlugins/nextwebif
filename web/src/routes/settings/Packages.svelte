@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
+	import { fmtDateTime } from '#lib/util';
 	import { onDestroy, onMount } from 'svelte';
 	import { api } from '#lib/api';
 	import { toast, toastError } from '#lib/state.svelte';
@@ -35,7 +37,7 @@
 		const f = files?.[0];
 		if (!f) return;
 		if (!f.name.toLowerCase().endsWith('.ipk')) {
-			toast('Bitte eine .ipk-Datei wählen', 'error');
+			toast(T('Bitte eine .ipk-Datei wählen'), 'error');
 			return;
 		}
 		upload(f);
@@ -59,14 +61,14 @@
 				/* */
 			}
 			if (xhr.status !== 200) {
-				toast(data.error || `Upload fehlgeschlagen (${xhr.status})`, 'error', 6000);
+				toast(data.error || T('Upload fehlgeschlagen ({status})', { status: xhr.status }), 'error', 6000);
 				return;
 			}
 			follow(data.id, f.name);
 		};
 		xhr.onerror = () => {
 			uploading = false;
-			toast('Upload fehlgeschlagen', 'error');
+			toast(T('Upload fehlgeschlagen'), 'error');
 		};
 		xhr.send(f);
 		if (input) input.value = '';
@@ -89,7 +91,7 @@
 			if (j.state === 'running') pollT = setTimeout(() => poll(id), 1000);
 			else {
 				loadJobs();
-				if (j.state === 'ok') toast(`${j.file} installiert`, 'ok');
+				if (j.state === 'ok') toast(T('{name} installiert', { name: j.file }), 'ok');
 			}
 		} catch {
 			// NextWebif restarts itself when it updates itself – keep asking
@@ -105,19 +107,19 @@
 		open = j.id;
 		openOut = '';
 		try {
-			openOut = (await api.packages.job(j.id)).output || '(keine Ausgabe)';
+			openOut = (await api.packages.job(j.id)).output || T('(keine Ausgabe)');
 		} catch (e) {
 			toastError(e);
 		}
 	}
 
-	const when = (s: string) => new Date(s).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
-	const label = (s: string) => ({ running: 'läuft', ok: 'installiert', failed: 'Fehler', unknown: 'unbekannt' })[s] ?? s;
+	const when = (s: string) => fmtDateTime(s);
+	const label = (s: string) => ({ running: T('läuft'), ok: 'installiert', failed: T('Fehler'), unknown: 'unbekannt' })[s] ?? s;
 </script>
 
 <section class="panel sec">
-	<h2><Package size={18} /> Paket installieren</h2>
-	<p class="muted small">Eine <code>.ipk</code>-Datei hochladen, sie wird im Hintergrund mit <code>opkg install</code> installiert. Abhängigkeiten lädt opkg aus den Feeds des Images.</p>
+	<h2><Package size={18} /> {T('Paket installieren')}</h2>
+	<p class="muted small">{T('Eine')} <code>{T('.ipk')}</code>{T('-Datei hochladen, sie wird im Hintergrund mit')} <code>{T('opkg install')}</code> {T('installiert. Abhängigkeiten lädt opkg aus den Feeds des Images.')}</p>
 
 	<button
 		class="drop"
@@ -137,19 +139,19 @@
 	>
 		{#if uploading}
 			<LoaderCircle size={26} class="spin" />
-			<b>Wird hochgeladen … {Math.round(progress * 100)} %</b>
+			<b>{T('Wird hochgeladen …')} {Math.round(progress * 100)} %</b>
 			<div class="bar"><div style:width="{progress * 100}%"></div></div>
 		{:else}
 			<Upload size={26} />
-			<b>.ipk hierher ziehen oder klicken</b>
-			<span class="small muted">bis 200 MB</span>
+			<b>{T('.ipk hierher ziehen oder klicken')}</b>
+			<span class="small muted">{T('bis 200 MB')}</span>
 		{/if}
 	</button>
 	<input bind:this={input} type="file" accept=".ipk" hidden onchange={(e) => pick((e.target as HTMLInputElement).files)} />
 
 	<div class="row opt">
-		<label class="switch"><input type="checkbox" bind:checked={reinstall} aria-label="Neu installieren" /><span></span></label>
-		<span class="small">Neu installieren, auch wenn diese Version schon drauf ist</span>
+		<label class="switch"><input type="checkbox" bind:checked={reinstall} aria-label={T('Neu installieren')} /><span></span></label>
+		<span class="small">{T('Neu installieren, auch wenn diese Version schon drauf ist')}</span>
 	</div>
 
 	{#if job}
@@ -159,20 +161,20 @@
 				{:else if job.state === 'ok'}<CircleCheck size={18} color="var(--ok)" />
 				{:else}<CircleX size={18} color="var(--danger)" />{/if}
 				<b class="grow ellipsis">{job.file}</b>
-				<span class="small muted">{job.state === 'running' ? 'Installation läuft …' : label(job.state)}</span>
+				<span class="small muted">{job.state === 'running' ? T('Installation läuft …') : label(job.state)}</span>
 			</div>
-			<pre bind:this={logEl}>{job.output || 'Warte auf opkg …'}</pre>
+			<pre bind:this={logEl}>{job.output || T('Warte auf opkg …')}</pre>
 			{#if job.state === 'ok'}
 				<div class="row wrap foot">
-					<span class="small muted grow">Plugins erscheinen meist erst nach einem Neustart der Oberfläche.</span>
-					<button class="btn primary" onclick={() => api.power(3).then(() => toast('GUI wird neu gestartet', 'ok')).catch(toastError)}><RotateCw size={15} /> GUI neu starten</button>
+					<span class="small muted grow">{T('Plugins erscheinen meist erst nach einem Neustart der Oberfläche.')}</span>
+					<button class="btn primary" onclick={() => api.power(3).then(() => toast(T('GUI wird neu gestartet'), 'ok')).catch(toastError)}><RotateCw size={15} /> {T('GUI neu starten')}</button>
 				</div>
 			{/if}
 		</div>
 	{/if}
 
 	{#if jobs.length}
-		<h3 class="group">Zuletzt</h3>
+		<h3 class="group">{T('Zuletzt')}</h3>
 		<div class="list">
 			{#each jobs as j (j.id)}
 				<button class="item" onclick={() => toggle(j)}>

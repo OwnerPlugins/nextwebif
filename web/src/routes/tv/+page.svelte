@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onMount, tick } from 'svelte';
 	import { api } from '#lib/api';
 	import { clock, live, play, player, toast, toastError, zapStep } from '#lib/state.svelte';
@@ -96,7 +97,7 @@
 	async function record(e: EpgEvent) {
 		try {
 			await api.timerAdd({ serviceRef: e.serviceRef, eventId: e.id });
-			toast(`Aufnahme geplant: ${e.title}`, 'ok');
+			toast(T('Aufnahme geplant: {title}', { title: e.title }), 'ok');
 		} catch (err) {
 			toastError(err);
 		}
@@ -131,10 +132,10 @@
 			{#if !player.open}
 				<div class="placeholder">
 					<MonitorPlay size={40} strokeWidth={1.4} />
-					<p>Wähle einen Sender, um ihn hier anzusehen.</p>
+					<p>{T('Wähle einen Sender, um ihn hier anzusehen.')}</p>
 					{#if live.status && !live.status.standby}
 						<button class="btn primary" onclick={() => live.status && play(live.status.serviceRef, live.status.serviceName, { list: services })}>
-							<Play size={15} fill="currentColor" /> {live.status.serviceName} ansehen
+							<Play size={15} fill="currentColor" /> {live.status.serviceName} {T('ansehen')}
 						</button>
 					{/if}
 				</div>
@@ -154,14 +155,14 @@
 						{#if focusNow}<div class="bar"><i style="width:{progress(focusNow, clock.now) * 100}%"></i></div>{/if}
 					</div>
 					{#if target === 'here'}
-						<button class="btn sm" onclick={() => zapTv({ ref: focusRef, name: focusName })} title="Auf dem Fernseher zeigen"><Tv size={15} /> <span class="hide-sm">Am TV</span></button>
+						<button class="btn sm" onclick={() => zapTv({ ref: focusRef, name: focusName })} title={T('Auf dem Fernseher zeigen')}><Tv size={15} /> <span class="hide-sm">{T('Am TV')}</span></button>
 					{:else}
-						<button class="btn sm" onclick={() => play(focusRef, focusName, { list: services })}><Play size={14} fill="currentColor" /> <span class="hide-sm">Hier</span></button>
+						<button class="btn sm" onclick={() => play(focusRef, focusName, { list: services })}><Play size={14} fill="currentColor" /> <span class="hide-sm">{T('Hier')}</span></button>
 					{/if}
-					{#if focusNow}<button class="btn sm icon" onclick={() => focusNow && record(focusNow)} title="Aufnehmen"><CircleDot size={16} color="var(--rec)" /></button>{/if}
+					{#if focusNow}<button class="btn sm icon" onclick={() => focusNow && record(focusNow)} title={T('Aufnehmen')}><CircleDot size={16} color="var(--rec)" /></button>{/if}
 				</div>
 				<div class="sched hide-sm">
-					<div class="section-title" style="margin-left:4px">Als Nächstes</div>
+					<div class="section-title" style="margin-left:4px">{T('Als Nächstes')}</div>
 					<div class="list-group">
 						{#each schedule.slice(focusNow ? 1 : 0) as ev}
 							<button class="ev" onclick={() => (sel = ev)}>
@@ -172,7 +173,7 @@
 								</div>
 							</button>
 						{:else}
-							<div class="ev dim">Keine Programmdaten</div>
+							<div class="ev dim">{T('Keine Programmdaten')}</div>
 						{/each}
 					</div>
 				</div>
@@ -187,19 +188,19 @@
 					<div class="search grow">
 						<Search size={15} />
 						<!-- svelte-ignore a11y_autofocus -->
-						<input class="input" placeholder="Sender oder Sendung" bind:value={filter} autofocus />
+						<input class="input" placeholder={T('Sender oder Sendung')} bind:value={filter} autofocus />
 					</div>
-					<button class="btn ghost sm" onclick={() => ((searching = false), (filter = ''))}>Abbrechen</button>
+					<button class="btn ghost sm" onclick={() => ((searching = false), (filter = ''))}>{T('Abbrechen')}</button>
 				{:else}
 					<div class="seg grow target">
-						<button class:on={target === 'here'} onclick={() => (target = 'here')}><Smartphone size={14} /> Hier ansehen</button>
-						<button class:on={target === 'tv'} onclick={() => (target = 'tv')}><Tv size={14} /> Am TV</button>
+						<button class:on={target === 'here'} onclick={() => (target = 'here')}><Smartphone size={14} /> {T('Hier ansehen')}</button>
+						<button class:on={target === 'tv'} onclick={() => (target = 'tv')}><Tv size={14} /> {T('Am TV')}</button>
 					</div>
-					<button class="btn icon" onclick={() => (searching = true)} aria-label="Suchen"><Search size={17} /></button>
+					<button class="btn icon" onclick={() => (searching = true)} aria-label={T('Suchen')}><Search size={17} /></button>
 				{/if}
 			</div>
 			<div class="chips">
-				<button class="chip-b" class:on={false} onclick={() => (radio = !radio)}>{radio ? 'Radio' : 'TV'} ⇄</button>
+				<button class="chip-b" class:on={false} onclick={() => (radio = !radio)}>{radio ? T('Radio') : 'TV'} ⇄</button>
 				{#each bouquets as b}
 					<button class="chip-b" class:on={b.ref === bref} onclick={() => (bref = b.ref)}>{b.name}</button>
 				{/each}
@@ -221,13 +222,13 @@
 						<div class="grow txt">
 							<div class="row nm">
 								<b class="ellipsis">{s.name}</b>
-								{#if live.status?.serviceRef === s.ref && target === 'here'}<span class="ontv" title="Läuft am TV"><Tv size={12} strokeWidth={2.4} /></span>{/if}
+								{#if live.status?.serviceRef === s.ref && target === 'here'}<span class="ontv" title={T('Läuft am TV')}><Tv size={12} strokeWidth={2.4} /></span>{/if}
 							</div>
 							{#if e}
 								<div class="ellipsis sub">{e.title}</div>
 								<div class="bar thin"><i style="width:{progress(e, clock.now) * 100}%"></i></div>
 							{:else}
-								<div class="sub dim">Keine Programmdaten</div>
+								<div class="sub dim">{T('Keine Programmdaten')}</div>
 							{/if}
 						</div>
 						{#if isActive(s)}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{/if}

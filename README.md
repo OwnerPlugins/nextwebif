@@ -37,6 +37,7 @@ NextWebif ships as **a single static binary** (Go, no runtime dependencies) with
   - Automatic backups, export and import.
 - **Timers & recordings**: repeating timers, zap timers, play recordings in the browser or on the TV, download.
 - **Settings**: stream options, picon folders, password, and an expert editor for every enigma2 `config.*` value.
+- **Languages**: German, English, Turkish, Dutch, French, Italian, Spanish, Polish – automatic or fixed in the settings. Translation fixes welcome in `web/src/lib/i18n/`.
 - **Other web interfaces**: OSCam, NCam, CCcam, OpenWebif, Tvheadend & co. running on the box are detected and linked.
 - **Packages**: upload an `.ipk` in the browser, it is installed with `opkg` in the background with live output.
 - **Secure by default**: on first start NextWebif asks for a password. Requests that change something are protected against CSRF.

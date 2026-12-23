@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import '../app.css';
 	import { onMount, type Snippet } from 'svelte';
 	import { page } from '$app/state';
@@ -6,6 +7,7 @@
 	import { api } from '#lib/api';
 	import { auth, closePlayer, connectEvents, live, player, toastError, webuiUrl } from '#lib/state.svelte';
 	import NowBar from '#lib/components/NowBar.svelte';
+	import { setLanguage } from '#lib/i18n/index.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import Toasts from '#lib/components/Toasts.svelte';
 	import {
@@ -33,6 +35,7 @@
 	];
 
 	let ready = $state(false);
+	let i18nReady = false;
 	let password = $state('');
 	let more = $state(false);
 
@@ -44,6 +47,12 @@
 
 	async function boot() {
 		try {
+			// language first, so that setup and login are translated too
+			if (!i18nReady) {
+				const a = await api.app().catch(() => null);
+				await setLanguage(a?.language ?? 'auto');
+				i18nReady = true;
+			}
 			const s = await api.session();
 			if (s.setupRequired) {
 				auth.setup = true;
@@ -69,7 +78,7 @@
 	async function setup(e: SubmitEvent) {
 		e.preventDefault();
 		if (!openMode && password !== pw2) {
-			toastError(new Error('Die Passwörter stimmen nicht überein'));
+			toastError(new Error(T('Die Passwörter stimmen nicht überein')));
 			return;
 		}
 		try {
@@ -108,24 +117,24 @@
 	<div class="login">
 		<form onsubmit={setup}>
 			<img class="appicon big" src="/favicon.svg" alt="" />
-			<h1>Willkommen bei NextWebif</h1>
-			<p class="muted">Lege ein Passwort fest. Ohne Passwort kann jedes Gerät in deinem Netzwerk den Receiver steuern und Senderlisten ändern.</p>
+			<h1>{T('Willkommen bei NextWebif')}</h1>
+			<p class="muted">{T('Lege ein Passwort fest. Ohne Passwort kann jedes Gerät in deinem Netzwerk den Receiver steuern und Senderlisten ändern.')}</p>
 			{#if !openMode}
 				<div class="search">
 					<Lock size={15} />
 					<!-- svelte-ignore a11y_autofocus -->
-					<input class="input" type="password" autocomplete="new-password" placeholder="Passwort (mind. 6 Zeichen)" bind:value={password} autofocus />
+					<input class="input" type="password" autocomplete="new-password" placeholder={T('Passwort (mind. 6 Zeichen)')} bind:value={password} autofocus />
 				</div>
 				<div class="search">
 					<Lock size={15} />
-					<input class="input" type="password" autocomplete="new-password" placeholder="Passwort wiederholen" bind:value={pw2} />
+					<input class="input" type="password" autocomplete="new-password" placeholder={T('Passwort wiederholen')} bind:value={pw2} />
 				</div>
-				<button class="btn primary" type="submit" disabled={password.length < 6}>Weiter</button>
-				<button class="btn ghost" type="button" onclick={() => (openMode = true)}>Ohne Passwort verwenden …</button>
+				<button class="btn primary" type="submit" disabled={password.length < 6}>{T('Weiter')}</button>
+				<button class="btn ghost" type="button" onclick={() => (openMode = true)}>{T('Ohne Passwort verwenden …')}</button>
 			{:else}
-				<p class="warnbox small">Nur in einem vertrauenswürdigen Heimnetz empfehlenswert. Leite Port 8090 niemals ins Internet weiter. Ein Passwort kannst du später in den Einstellungen festlegen.</p>
-				<button class="btn primary" type="submit">Ohne Passwort fortfahren</button>
-				<button class="btn ghost" type="button" onclick={() => (openMode = false)}>Doch ein Passwort festlegen</button>
+				<p class="warnbox small">{T('Nur in einem vertrauenswürdigen Heimnetz empfehlenswert. Leite Port 8090 niemals ins Internet weiter. Ein Passwort kannst du später in den Einstellungen festlegen.')}</p>
+				<button class="btn primary" type="submit">{T('Ohne Passwort fortfahren')}</button>
+				<button class="btn ghost" type="button" onclick={() => (openMode = false)}>{T('Doch ein Passwort festlegen')}</button>
 			{/if}
 		</form>
 	</div>
@@ -134,13 +143,13 @@
 		<form onsubmit={login}>
 			<img class="appicon big" src="/favicon.svg" alt="" />
 			<h1>NextWebif</h1>
-			<p class="muted">Gib das Passwort ein, um den Receiver zu steuern.</p>
+			<p class="muted">{T('Gib das Passwort ein, um den Receiver zu steuern.')}</p>
 			<div class="search">
 				<Lock size={15} />
 				<!-- svelte-ignore a11y_autofocus -->
-				<input class="input" type="password" placeholder="Passwort" bind:value={password} autofocus />
+				<input class="input" type="password" placeholder={T('Passwort')} bind:value={password} autofocus />
 			</div>
-			<button class="btn primary" type="submit">Anmelden</button>
+			<button class="btn primary" type="submit">{T('Anmelden')}</button>
 		</form>
 	</div>
 {:else}
@@ -149,23 +158,23 @@
 			<img class="appicon" src="/favicon.svg" alt="" />
 			<div class="grow">
 				<b>NextWebif</b>
-				<div class="tiny dim ellipsis">{live.app?.mock ? 'Demo' : 'Vu+ · OpenATV'}</div>
+				<div class="tiny dim ellipsis">{live.app?.mock ? T('Demo') : 'Vu+ · OpenATV'}</div>
 			</div>
 		</a>
 		{#each sections as sec}
 			<nav>
-				{#if sec.title}<div class="navhead">{sec.title}</div>{/if}
+				{#if sec.title}<div class="navhead">{T(sec.title)}</div>{/if}
 				{#each nav.filter((n) => n.section === sec.id) as n}
 					<a href={n.href} class:active={active(n.href)}>
 						<n.icon size={17} strokeWidth={1.9} />
-						<span>{n.label}</span>
+						<span>{T(n.label)}</span>
 					</a>
 				{/each}
 			</nav>
 		{/each}
 		{#if live.webuis.length}
 			<nav>
-				<div class="navhead">Auf der Box</div>
+				<div class="navhead">{T('Auf der Box')}</div>
 				{#each live.webuis as u (u.id)}
 					{@const Icon = /cam|gbox/i.test(u.process) ? KeyRound : u.name === 'OpenWebif' ? Globe : Server}
 					<a href={webuiUrl(u)} target="_blank" rel="noopener" title="{u.name} – Port {u.port}">
@@ -178,7 +187,7 @@
 		{/if}
 		<div class="foot">
 			<span class="dot" class:off={!live.online}></span>
-			<span class="small muted">{live.online ? 'Verbunden' : 'Keine Verbindung'}</span>
+			<span class="small muted">{live.online ? T('Verbunden') : T('Keine Verbindung')}</span>
 			<span class="spacer"></span>
 			<span class="tiny dim">{live.app?.version ?? ''}</span>
 		</div>
@@ -197,14 +206,14 @@
 			{#if mini}
 				<button class="pmeta" onclick={() => goto('/tv')}>
 					<b class="ellipsis">{player.name}</b>
-					<span class="ellipsis small muted">{nowEvent?.title ?? (player.live ? 'Live' : 'Aufnahme')}</span>
+					<span class="ellipsis small muted">{nowEvent?.title ?? (player.live ? T('Live') : T('Aufnahme'))}</span>
 				</button>
 				<div class="pbtns">
-					<button class="pb" onclick={() => (player.paused = !player.paused)} aria-label={player.paused ? 'Abspielen' : 'Pause'}>
+					<button class="pb" onclick={() => (player.paused = !player.paused)} aria-label={player.paused ? T('Abspielen') : T('Pause')}>
 						{#if player.paused}<Play size={20} fill="currentColor" />{:else}<Pause size={20} fill="currentColor" />{/if}
 					</button>
-					<button class="pb hide-sm" onclick={() => goto('/tv')} aria-label="Groß anzeigen"><Maximize2 size={17} /></button>
-					<button class="pb" onclick={closePlayer} aria-label="Schließen"><X size={20} /></button>
+					<button class="pb hide-sm" onclick={() => goto('/tv')} aria-label={T('Groß anzeigen')}><Maximize2 size={17} /></button>
+					<button class="pb" onclick={closePlayer} aria-label={T('Schließen')}><X size={20} /></button>
 				</div>
 			{/if}
 		</div>
@@ -216,15 +225,15 @@
 
 	<nav class="tabbar">
 		{#each nav.filter((n) => n.main) as n}
-			<a href={n.href} class:active={active(n.href)}><n.icon size={23} strokeWidth={active(n.href) ? 2.2 : 1.8} /><span>{n.short}</span></a>
+			<a href={n.href} class:active={active(n.href)}><n.icon size={23} strokeWidth={active(n.href) ? 2.2 : 1.8} /><span>{T(n.short)}</span></a>
 		{/each}
-		<button class:active={more || nav.some((n) => !n.main && active(n.href))} onclick={() => (more = !more)}><Ellipsis size={23} /><span>Mehr</span></button>
+		<button class:active={more || nav.some((n) => !n.main && active(n.href))} onclick={() => (more = !more)}><Ellipsis size={23} /><span>{T('Mehr')}</span></button>
 	</nav>
 	{#if more}
-		<button class="scrim" onclick={() => (more = false)} aria-label="Schließen"></button>
+		<button class="scrim" onclick={() => (more = false)} aria-label={T('Schließen')}></button>
 		<div class="more">
 			{#each nav.filter((n) => !n.main) as n}
-				<a href={n.href} class:active={active(n.href)}><n.icon size={20} /> <span class="grow">{n.label}</span></a>
+				<a href={n.href} class:active={active(n.href)}><n.icon size={20} /> <span class="grow">{T(n.label)}</span></a>
 			{/each}
 		</div>
 	{/if}
