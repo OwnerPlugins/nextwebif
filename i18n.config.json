@@ -2,7 +2,7 @@
   "source_lang": "de",
   "target_langs": [
     "en", "it", "fr", "es", "pt", "nl", "pl", "ru",
-    "tr", "ar", "zh", "ja", "ko", "sv"
+    "tr", "ar", ""zh-CN"", "ja", "ko", "sv"
   ],
   "extract": {
     "globs": ["web/src/**/*.svelte"],
