@@ -9,8 +9,7 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter({ pages: 'build', assets: 'build', fallback: 'index.html', strict: false }),
-			compilerOptions: { runes: true },
-			alias: { '$lib': 'src/lib' }
+			compilerOptions: { runes: true }
 		})
 	],
 	server: {
