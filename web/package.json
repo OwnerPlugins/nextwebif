@@ -3,10 +3,6 @@
   "private": true,
   "version": "0.8.0",
   "type": "module",
-  "imports": {
-    "#lib": "./src/lib",
-    "#lib/*": "./src/lib/*"
-  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -29,5 +25,8 @@
     "@lucide/svelte": "^1.91.0",
     "mpegts.js": "^1.8.2",
     "sortablejs": "^1.15.7"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
   }
 }
