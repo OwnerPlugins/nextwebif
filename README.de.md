@@ -18,6 +18,7 @@ Es läuft direkt auf dem Receiver (Port **8090**) parallel zum bestehenden OpenW
 | **Timer** | Liste nach Tagen, An/Aus, Löschen, manuelle Timer mit Wiederholung, Umschalt-Timer |
 | **Aufnahmen** | Kacheln oder Liste, im Browser abspielen, auf dem TV abspielen, Download, VLC, Löschen |
 | **Einstellungen** | Stream-Modus, Ports, ffmpeg, externer Transcoder, Picon-Ordner, Passwortschutz und ein Experten-Editor für alle `config.*`-Werte von enigma2 |
+| **Sprachen** | Deutsch, Englisch, Türkisch, Niederländisch, Französisch, Italienisch, Spanisch, Polnisch – automatisch oder fest in den Einstellungen |
 | **Weboberflächen** | OSCam, NCam, CCcam, OpenWebif, Tvheadend & Co. auf der Box werden erkannt und verlinkt |
 | **Pakete** | `.ipk` im Browser hochladen, wird im Hintergrund mit `opkg` installiert, mit Live-Ausgabe und Verlauf |
 

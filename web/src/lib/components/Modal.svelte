@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import type { Snippet } from 'svelte';
 	import { X } from '@lucide/svelte';
 	import { fade, fly } from 'svelte/transition';
@@ -23,7 +24,7 @@
 	<div class="modal panel" style="--w:{width}px" role="dialog" aria-modal="true" transition:fly={{ y: 24, duration: 220 }}>
 		<header>
 			<h2>{title}</h2>
-			<button class="btn ghost icon sm" onclick={() => (open = false)} aria-label="Schließen"><X size={18} /></button>
+			<button class="btn ghost icon sm" onclick={() => (open = false)} aria-label={T('Schließen')}><X size={18} /></button>
 		</header>
 		<div class="body">{@render children()}</div>
 		{#if footer}<footer>{@render footer()}</footer>{/if}

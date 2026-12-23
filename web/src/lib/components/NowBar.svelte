@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import Picon from './Picon.svelte';
 	import { api } from '#lib/api';
 	import { clock, live, play, toastError } from '#lib/state.svelte';
@@ -30,37 +31,37 @@
 
 <div class="nowbar">
 	{#if !live.online}
-		<div class="offline row"><WifiOff size={17} /> <span class="ellipsis small">{live.error || 'Receiver nicht erreichbar'}</span></div>
+		<div class="offline row"><WifiOff size={17} /> <span class="ellipsis small">{live.error || T('Receiver nicht erreichbar')}</span></div>
 	{:else if st}
 		<a href="/remote" class="now">
 			<Picon ref={st.serviceRef} name={st.serviceName} size={30} />
 			<div class="grow">
 				<div class="row l1">
-					{#if st.recording}<span class="dot rec" title="Aufnahme läuft"></span>{/if}
-					<b class="ellipsis">{st.standby ? 'Standby' : st.event?.title || st.serviceName}</b>
+					{#if st.recording}<span class="dot rec" title={T('Aufnahme läuft')}></span>{/if}
+					<b class="ellipsis">{st.standby ? T('Standby') : st.event?.title || st.serviceName}</b>
 				</div>
 				<div class="ellipsis tiny muted">
-					{#if st.standby}Receiver ist im Standby{:else}Auf dem TV · {st.serviceName}{#if st.event}<span class="hide-sm"> · {fmtTime(st.event.begin)}–{fmtTime(st.event.begin + st.event.duration)} · {remaining(st.event, clock.now)}</span>{/if}{/if}
+					{#if st.standby}{T('Receiver ist im Standby')}{:else}{T('Auf dem TV ·')} {st.serviceName}{#if st.event}<span class="hide-sm"> · {fmtTime(st.event.begin)}–{fmtTime(st.event.begin + st.event.duration)} · {remaining(st.event, clock.now)}</span>{/if}{/if}
 				</div>
 				{#if st.event && !st.standby}<div class="bar"><i style="width:{progress(st.event, clock.now) * 100}%"></i></div>{/if}
 			</div>
 		</a>
 		<div class="ctl">
-			<button class="ib hide-sm" title="Programm −" onclick={() => act(() => api.key(KEY.CHDOWN))}><ChevronDown size={19} /></button>
-			<button class="ib hide-sm" title="Programm +" onclick={() => act(() => api.key(KEY.CHUP))}><ChevronUp size={19} /></button>
-			<button class="ib" title="Hier ansehen" onclick={() => st && play(st.serviceRef, st.serviceName)}><Play size={18} fill="currentColor" /></button>
+			<button class="ib hide-sm" title={T('Programm −')} onclick={() => act(() => api.key(KEY.CHDOWN))}><ChevronDown size={19} /></button>
+			<button class="ib hide-sm" title={T('Programm +')} onclick={() => act(() => api.key(KEY.CHUP))}><ChevronUp size={19} /></button>
+			<button class="ib" title={T('Hier ansehen')} onclick={() => st && play(st.serviceRef, st.serviceName)}><Play size={18} fill="currentColor" /></button>
 			<div class="volume hide-sm">
-				<button class="ib" title="Stumm" onclick={() => act(() => api.volume('mute'))}>
+				<button class="ib" title={T('Stumm')} onclick={() => act(() => api.volume('mute'))}>
 					{#if st.muted}<VolumeX size={18} color="var(--warn)" />{:else}<Volume2 size={18} />{/if}
 				</button>
-				<input type="range" min="0" max="100" step="1" bind:value={vol} oninput={() => (dragging = true)} onchange={setVol} aria-label="Lautstärke am TV" />
+				<input type="range" min="0" max="100" step="1" bind:value={vol} oninput={() => (dragging = true)} onchange={setVol} aria-label={T('Lautstärke am TV')} />
 			</div>
-			<button class="ib power" class:off={st.standby} title={st.standby ? 'Einschalten' : 'Standby'} onclick={() => act(() => api.power(0))}>
+			<button class="ib power" class:off={st.standby} title={st.standby ? T('Einschalten') : T('Standby')} onclick={() => act(() => api.power(0))}>
 				<Power size={18} strokeWidth={2.2} />
 			</button>
 		</div>
 	{:else}
-		<div class="dim small" style="padding: 0 18px">Verbinde …</div>
+		<div class="dim small" style="padding: 0 18px">{T('Verbinde …')}</div>
 	{/if}
 </div>
 

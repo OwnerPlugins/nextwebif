@@ -1,20 +1,37 @@
 import type { EpgEvent } from './types';
+import { T as tr, locale } from './i18n/index.svelte';
 
-const tf = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
-const df = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
-const dfl = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+// formatters follow the UI language
+const fmts = new Map<string, Intl.DateTimeFormat>();
+function fmt(kind: 'time' | 'day' | 'long') {
+	const key = locale() + kind;
+	let f = fmts.get(key);
+	if (!f) {
+		const o: Intl.DateTimeFormatOptions =
+			kind === 'time'
+				? { hour: '2-digit', minute: '2-digit' }
+				: kind === 'day'
+					? { weekday: 'short', day: '2-digit', month: '2-digit' }
+					: { weekday: 'long', day: 'numeric', month: 'long' };
+		f = new Intl.DateTimeFormat(locale(), o);
+		fmts.set(key, f);
+	}
+	return f;
+}
 
-export const fmtTime = (ts: number) => (ts ? tf.format(new Date(ts * 1000)) : '–');
-export const fmtDay = (ts: number) => df.format(new Date(ts * 1000));
-export const fmtDayLong = (ts: number) => dfl.format(new Date(ts * 1000));
+export const fmtTime = (ts: number) => (ts ? fmt('time').format(new Date(ts * 1000)) : '–');
+export const fmtDay = (ts: number) => fmt('day').format(new Date(ts * 1000));
+export const fmtDayLong = (ts: number) => fmt('long').format(new Date(ts * 1000));
+export const fmtDateTime = (d: Date | string | number) =>
+	new Date(d).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
 
 export function fmtRelDay(ts: number) {
 	const d = new Date(ts * 1000);
 	const today = new Date();
 	const diff = Math.round((new Date(d.toDateString()).getTime() - new Date(today.toDateString()).getTime()) / 86400000);
-	if (diff === 0) return 'Heute';
-	if (diff === 1) return 'Morgen';
-	if (diff === -1) return 'Gestern';
+	if (diff === 0) return tr('Heute');
+	if (diff === 1) return tr('Morgen');
+	if (diff === -1) return tr('Gestern');
 	return fmtDay(ts);
 }
 
@@ -25,14 +42,14 @@ export function progress(e: Pick<EpgEvent, 'begin' | 'duration'> | undefined | n
 
 export function fmtMinutes(sec: number) {
 	const m = Math.round(sec / 60);
-	if (m < 60) return `${m} Min.`;
+	if (m < 60) return tr('{m} Min.', { m });
 	const h = Math.floor(m / 60);
-	return `${h} Std.${m % 60 ? ` ${m % 60} Min.` : ''}`;
+	return m % 60 ? tr('{h} Std. {m} Min.', { h, m: m % 60 }) : tr('{h} Std.', { h });
 }
 
 export function remaining(e: EpgEvent, now: number) {
 	const r = e.begin + e.duration - now;
-	return r > 0 ? `noch ${fmtMinutes(r)}` : '';
+	return r > 0 ? tr('noch {time}', { time: fmtMinutes(r) }) : '';
 }
 
 export function fmtBytes(n: number) {

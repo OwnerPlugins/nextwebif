@@ -1,3 +1,4 @@
+import { T } from './i18n/index.svelte';
 import type { AppInfo, Service, Signal, Status, WebUI } from './types';
 
 export const auth = $state({ needed: false, setup: false });
@@ -80,7 +81,7 @@ export function connectEvents() {
 	});
 	es.onerror = () => {
 		live.online = false;
-		live.error = 'Verbindung zu NextWebif unterbrochen';
+		live.error = T('Verbindung zu NextWebif unterbrochen');
 	};
 	es.onopen = () => (live.online = true);
 }

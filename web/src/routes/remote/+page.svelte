@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onMount } from 'svelte';
 	import { api, urls } from '#lib/api';
 	import { live, toastError } from '#lib/state.svelte';
@@ -139,21 +140,21 @@
 		<button class="tvbar" onclick={() => (screenOpen = !screenOpen)}>
 			{#if st}<Picon ref={st.serviceRef} name={st.serviceName} size={26} />{/if}
 			<div class="grow">
-				<b class="ellipsis">{st?.standby ? 'Standby' : (st?.serviceName ?? 'Receiver')}</b>
+				<b class="ellipsis">{st?.standby ? T('Standby') : (st?.serviceName ?? T('Receiver'))}</b>
 				<span class="ellipsis small muted">{st?.event?.title ?? ''}</span>
 			</div>
-			<span class="small accent">{screenOpen ? 'Bild aus' : 'Bild zeigen'}</span>
+			<span class="small accent">{screenOpen ? T('Bild aus') : T('Bild zeigen')}</span>
 		</button>
 		{#if screenOpen}
 			<div class="shot">
-				{#if shot}<img src={shot} alt="Bildschirm des Receivers" />{/if}
+				{#if shot}<img src={shot} alt={T('Bildschirm des Receivers')} />{/if}
 				<div class="shotbar">
 					<div class="seg mini">
-						<button class:on={shotMode === 'all'} onclick={() => ((shotMode = 'all'), refresh())}>Alles</button>
+						<button class:on={shotMode === 'all'} onclick={() => ((shotMode = 'all'), refresh())}>{T('Alles')}</button>
 						<button class:on={shotMode === 'osd'} onclick={() => ((shotMode = 'osd'), refresh())}>OSD</button>
-						<button class:on={shotMode === 'video'} onclick={() => ((shotMode = 'video'), refresh())}>Bild</button>
+						<button class:on={shotMode === 'video'} onclick={() => ((shotMode = 'video'), refresh())}>{T('Bild')}</button>
 					</div>
-					<button class="rb s" onclick={() => refresh()} aria-label="Aktualisieren"><RefreshCw size={15} /></button>
+					<button class="rb s" onclick={() => refresh()} aria-label={T('Aktualisieren')}><RefreshCw size={15} /></button>
 				</div>
 			</div>
 		{/if}
@@ -162,12 +163,12 @@
 	<!-- the remote -->
 	<section class="rc">
 		<div class="toprow">
-			<button class="rb" class:hit={flash === KEY.POWER} {...press(KEY.POWER)} aria-label="Ein/Aus"><Power size={20} strokeWidth={2.3} color="var(--danger)" /></button>
+			<button class="rb" class:hit={flash === KEY.POWER} {...press(KEY.POWER)} aria-label={T('Ein/Aus')}><Power size={20} strokeWidth={2.3} color="var(--danger)" /></button>
 			<div class="seg surf">
-				<button class:on={surfaceMode === 'touch'} onclick={() => (surfaceMode = 'touch')}>Touch</button>
-				<button class:on={surfaceMode === 'dpad'} onclick={() => (surfaceMode = 'dpad')}>Tasten</button>
+				<button class:on={surfaceMode === 'touch'} onclick={() => (surfaceMode = 'touch')}>{T('Touch')}</button>
+				<button class:on={surfaceMode === 'dpad'} onclick={() => (surfaceMode = 'dpad')}>{T('Tasten')}</button>
 			</div>
-			<button class="rb" class:hit={flash === KEY.MUTE} {...press(KEY.MUTE)} aria-label="Stumm">
+			<button class="rb" class:hit={flash === KEY.MUTE} {...press(KEY.MUTE)} aria-label={T('Stumm')}>
 				<VolumeX size={20} color={st?.muted ? 'var(--warn)' : undefined} />
 			</button>
 		</div>
@@ -180,64 +181,64 @@
 				onpointerup={tup}
 				onpointercancel={() => (dot = null)}
 				role="application"
-				aria-label="Touchfläche: wischen zum Navigieren, tippen für OK"
+				aria-label={T('Touchfläche: wischen zum Navigieren, tippen für OK')}
 			>
 				<span class="edge up" class:on={arrow === 'up'}><ChevronUp size={22} /></span>
 				<span class="edge down" class:on={arrow === 'down'}><ChevronDown size={22} /></span>
 				<span class="edge left" class:on={arrow === 'left'}><ChevronLeft size={22} /></span>
 				<span class="edge right" class:on={arrow === 'right'}><ChevronRight size={22} /></span>
 				{#if dot}<span class="touch" style="left:{dot.x}px;top:{dot.y}px"></span>{/if}
-				<span class="hint">Wischen zum Navigieren<br />Tippen für OK</span>
+				<span class="hint">{T('Wischen zum Navigieren')}<br />{T('Tippen für OK')}</span>
 			</div>
 		{:else}
 			<div class="dpad">
-				<button class="d up" class:hit={flash === KEY.UP} {...press(KEY.UP)} aria-label="Hoch"><ChevronUp size={28} /></button>
-				<button class="d left" class:hit={flash === KEY.LEFT} {...press(KEY.LEFT)} aria-label="Links"><ChevronLeft size={28} /></button>
+				<button class="d up" class:hit={flash === KEY.UP} {...press(KEY.UP)} aria-label={T('Hoch')}><ChevronUp size={28} /></button>
+				<button class="d left" class:hit={flash === KEY.LEFT} {...press(KEY.LEFT)} aria-label={T('Links')}><ChevronLeft size={28} /></button>
 				<button class="ok" class:hit={flash === KEY.OK} {...press(KEY.OK)}>OK</button>
-				<button class="d right" class:hit={flash === KEY.RIGHT} {...press(KEY.RIGHT)} aria-label="Rechts"><ChevronRight size={28} /></button>
-				<button class="d down" class:hit={flash === KEY.DOWN} {...press(KEY.DOWN)} aria-label="Runter"><ChevronDown size={28} /></button>
+				<button class="d right" class:hit={flash === KEY.RIGHT} {...press(KEY.RIGHT)} aria-label={T('Rechts')}><ChevronRight size={28} /></button>
+				<button class="d down" class:hit={flash === KEY.DOWN} {...press(KEY.DOWN)} aria-label={T('Runter')}><ChevronDown size={28} /></button>
 			</div>
 		{/if}
 
 		<div class="keys4">
-			<button class="kb" class:hit={flash === KEY.EXIT} {...press(KEY.EXIT)}><Undo2 size={21} /><span>Zurück</span></button>
-			<button class="kb" class:hit={flash === KEY.MENU} {...press(KEY.MENU)}><Menu size={21} /><span>Menü</span></button>
+			<button class="kb" class:hit={flash === KEY.EXIT} {...press(KEY.EXIT)}><Undo2 size={21} /><span>{T('Zurück')}</span></button>
+			<button class="kb" class:hit={flash === KEY.MENU} {...press(KEY.MENU)}><Menu size={21} /><span>{T('Menü')}</span></button>
 			<button class="kb" class:hit={flash === KEY.EPG} {...press(KEY.EPG)}><CalendarDays size={21} /><span>EPG</span></button>
-			<button class="kb" class:hit={flash === KEY.INFO} {...press(KEY.INFO)}><Info size={21} /><span>Info</span></button>
+			<button class="kb" class:hit={flash === KEY.INFO} {...press(KEY.INFO)}><Info size={21} /><span>{T('Info')}</span></button>
 		</div>
 
 		<div class="rockers">
 			<div class="rocker">
-				<button class:hit={flash === KEY.VOLUP} {...press(KEY.VOLUP)} aria-label="Lauter"><Plus size={22} /></button>
+				<button class:hit={flash === KEY.VOLUP} {...press(KEY.VOLUP)} aria-label={T('Lauter')}><Plus size={22} /></button>
 				<span>VOL</span>
-				<button class:hit={flash === KEY.VOLDOWN} {...press(KEY.VOLDOWN)} aria-label="Leiser"><Minus size={22} /></button>
+				<button class:hit={flash === KEY.VOLDOWN} {...press(KEY.VOLDOWN)} aria-label={T('Leiser')}><Minus size={22} /></button>
 			</div>
 			<div class="midkeys">
-				<button class="rb big" class:hit={flash === KEY.PLAYPAUSE} {...press(KEY.PLAYPAUSE)} aria-label="Play/Pause">
+				<button class="rb big" class:hit={flash === KEY.PLAYPAUSE} {...press(KEY.PLAYPAUSE)} aria-label={T('Play/Pause')}>
 					<Play size={16} fill="currentColor" /><Pause size={16} fill="currentColor" />
 				</button>
-				<button class="rb big" onclick={() => ((sheet = 'num'), (digits = ''))} aria-label="Zifferntasten"><Grid3x3 size={21} /></button>
-				<button class="rb big" onclick={() => (sheet = 'more')} aria-label="Weitere Tasten"><Ellipsis size={22} /></button>
+				<button class="rb big" onclick={() => ((sheet = 'num'), (digits = ''))} aria-label={T('Zifferntasten')}><Grid3x3 size={21} /></button>
+				<button class="rb big" onclick={() => (sheet = 'more')} aria-label={T('Weitere Tasten')}><Ellipsis size={22} /></button>
 			</div>
 			<div class="rocker">
-				<button class:hit={flash === KEY.CHUP} {...press(KEY.CHUP)} aria-label="Programm hoch"><ChevronUp size={22} /></button>
+				<button class:hit={flash === KEY.CHUP} {...press(KEY.CHUP)} aria-label={T('Programm hoch')}><ChevronUp size={22} /></button>
 				<span>CH</span>
-				<button class:hit={flash === KEY.CHDOWN} {...press(KEY.CHDOWN)} aria-label="Programm runter"><ChevronDown size={22} /></button>
+				<button class:hit={flash === KEY.CHDOWN} {...press(KEY.CHDOWN)} aria-label={T('Programm runter')}><ChevronDown size={22} /></button>
 			</div>
 		</div>
 
 		<div class="colors">
-			<button class="c red" {...press(KEY.RED)} aria-label="Rot"></button>
-			<button class="c green" {...press(KEY.GREEN)} aria-label="Grün"></button>
-			<button class="c yellow" {...press(KEY.YELLOW)} aria-label="Gelb"></button>
-			<button class="c blue" {...press(KEY.BLUE)} aria-label="Blau"></button>
+			<button class="c red" {...press(KEY.RED)} aria-label={T('Rot')}></button>
+			<button class="c green" {...press(KEY.GREEN)} aria-label={T('Grün')}></button>
+			<button class="c yellow" {...press(KEY.YELLOW)} aria-label={T('Gelb')}></button>
+			<button class="c blue" {...press(KEY.BLUE)} aria-label={T('Blau')}></button>
 		</div>
-		<p class="tiny dim hint2 hide-sm">Tastatur: Pfeile, Enter, Esc, 0–9, M Menü, E EPG, I Info, R G Y B, +/− · Gedrückt halten = langer Druck</p>
+		<p class="tiny dim hint2 hide-sm">{T('Tastatur: Pfeile, Enter, Esc, 0–9, M Menü, E EPG, I Info, R G Y B, +/− · Gedrückt halten = langer Druck')}</p>
 	</section>
 </div>
 
 {#if sheet}
-	<button class="scrim" onclick={() => (sheet = '')} aria-label="Schließen"></button>
+	<button class="scrim" onclick={() => (sheet = '')} aria-label={T('Schließen')}></button>
 	<div class="sheet">
 		<div class="grabber"></div>
 		{#if sheet === 'num'}
@@ -251,24 +252,24 @@
 				<button class="pk fn" onclick={() => send(KEY.NEXT)}>›</button>
 			</div>
 			<div class="row sheetfoot">
-				<button class="btn grow" onclick={() => send(KEY.EXIT)}><Delete size={16} /> Abbrechen</button>
+				<button class="btn grow" onclick={() => send(KEY.EXIT)}><Delete size={16} /> {T('Abbrechen')}</button>
 				<button class="btn primary grow" onclick={() => ((sheet = ''), send(KEY.OK))}>OK</button>
 			</div>
 		{:else}
 			<div class="moregrid">
-				<button class="mk" {...press(KEY.REWIND)}><Rewind size={22} /><span>Zurück</span></button>
-				<button class="mk" {...press(KEY.PLAY)}><Play size={22} /><span>Play</span></button>
-				<button class="mk" {...press(KEY.PAUSE)}><Pause size={22} /><span>Pause</span></button>
-				<button class="mk" {...press(KEY.FASTFORWARD)}><FastForward size={22} /><span>Vor</span></button>
-				<button class="mk" {...press(KEY.STOP)}><Square size={20} /><span>Stopp</span></button>
-				<button class="mk rec" {...press(KEY.RECORD)}><CircleDot size={22} /><span>Aufnahme</span></button>
-				<button class="mk" {...press(KEY.VIDEO)}><Film size={22} /><span>Aufnahmen</span></button>
-				<button class="mk" {...press(KEY.TEXT)}><Type size={22} /><span>Videotext</span></button>
-				<button class="mk" {...press(KEY.AUDIO)}><AudioLines size={22} /><span>Audio</span></button>
-				<button class="mk" {...press(KEY.SUBTITLE)}><Subtitles size={22} /><span>Untertitel</span></button>
+				<button class="mk" {...press(KEY.REWIND)}><Rewind size={22} /><span>{T('Zurück')}</span></button>
+				<button class="mk" {...press(KEY.PLAY)}><Play size={22} /><span>{T('Play')}</span></button>
+				<button class="mk" {...press(KEY.PAUSE)}><Pause size={22} /><span>{T('Pause')}</span></button>
+				<button class="mk" {...press(KEY.FASTFORWARD)}><FastForward size={22} /><span>{T('Vor')}</span></button>
+				<button class="mk" {...press(KEY.STOP)}><Square size={20} /><span>{T('Stopp')}</span></button>
+				<button class="mk rec" {...press(KEY.RECORD)}><CircleDot size={22} /><span>{T('Aufnahme')}</span></button>
+				<button class="mk" {...press(KEY.VIDEO)}><Film size={22} /><span>{T('Aufnahmen')}</span></button>
+				<button class="mk" {...press(KEY.TEXT)}><Type size={22} /><span>{T('Videotext')}</span></button>
+				<button class="mk" {...press(KEY.AUDIO)}><AudioLines size={22} /><span>{T('Audio')}</span></button>
+				<button class="mk" {...press(KEY.SUBTITLE)}><Subtitles size={22} /><span>{T('Untertitel')}</span></button>
 				<button class="mk" {...press(KEY.TV)}><Tv size={22} /><span>TV</span></button>
-				<button class="mk" {...press(KEY.RADIO)}><Radio size={22} /><span>Radio</span></button>
-				<button class="mk" {...press(KEY.HELP)}><Monitor size={22} /><span>Hilfe</span></button>
+				<button class="mk" {...press(KEY.RADIO)}><Radio size={22} /><span>{T('Radio')}</span></button>
+				<button class="mk" {...press(KEY.HELP)}><Monitor size={22} /><span>{T('Hilfe')}</span></button>
 			</div>
 		{/if}
 	</div>

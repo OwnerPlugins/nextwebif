@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import Modal from './Modal.svelte';
 	import Picon from './Picon.svelte';
 	import type { EpgEvent } from '#lib/types';
@@ -24,7 +25,7 @@
 		if (!event) return;
 		try {
 			await api.zap(event.serviceRef);
-			toast(`Umgeschaltet auf ${event.serviceName}`, 'ok');
+			toast(T('Umgeschaltet auf {name}', { name: event.serviceName }), 'ok');
 		} catch (e) {
 			toastError(e);
 		}
@@ -33,7 +34,7 @@
 		if (!event) return;
 		try {
 			await api.timerAdd({ serviceRef: event.serviceRef, eventId: event.id });
-			toast(`Aufnahme geplant: ${event.title}`, 'ok');
+			toast(T('Aufnahme geplant: {title}', { title: event.title }), 'ok');
 			open = false;
 		} catch (e) {
 			toastError(e);
@@ -46,7 +47,7 @@
 				serviceRef: event.serviceRef, name: event.title, description: event.short,
 				begin: event.begin - 60, end: event.begin + 60, justplay: true
 			});
-			toast(`Umschalt-Timer gesetzt: ${event.title}`, 'ok');
+			toast(T('Umschalt-Timer gesetzt: {title}', { title: event.title }), 'ok');
 			open = false;
 		} catch (e) {
 			toastError(e);
@@ -68,19 +69,19 @@
 				<div class="small muted">{event.serviceName}</div>
 				<div class="small dim">{fmtRelDay(event.begin)} · {fmtTime(event.begin)} – {fmtTime(event.begin + event.duration)} · {fmtMinutes(event.duration)}</div>
 			</div>
-			{#if running}<span class="chip ok">läuft</span>{/if}
+			{#if running}<span class="chip ok">{T('läuft')}</span>{/if}
 		</div>
 		<h1 class="title">{event.title}</h1>
 		{#if running}<div class="bar" style="margin:10px 0 4px"><i style="width:{progress(event, clock.now) * 100}%"></i></div>{/if}
 		{#if event.short}<p class="short">{event.short}</p>{/if}
 		{#if event.long && event.long !== event.short}<p class="long">{event.long}</p>{/if}
 		<div class="actions">
-			<button class="btn primary" onclick={zap}><Tv size={17} /> Auf Receiver umschalten</button>
-			<button class="btn" onclick={watch}><MonitorPlay size={17} /> Im Browser ansehen</button>
+			<button class="btn primary" onclick={zap}><Tv size={17} /> {T('Auf Receiver umschalten')}</button>
+			<button class="btn" onclick={watch}><MonitorPlay size={17} /> {T('Im Browser ansehen')}</button>
 			{#if running || future}
-				<button class="btn" onclick={record}><CircleDot size={17} color="var(--rec)" /> Aufnehmen</button>
+				<button class="btn" onclick={record}><CircleDot size={17} color="var(--rec)" /> {T('Aufnehmen')}</button>
 			{/if}
-			{#if future}<button class="btn" onclick={remind}><BellRing size={17} /> Erinnern</button>{/if}
+			{#if future}<button class="btn" onclick={remind}><BellRing size={17} /> {T('Erinnern')}</button>{/if}
 		</div>
 	{/if}
 </Modal>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onMount } from 'svelte';
 	import { api, urls } from '#lib/api';
 	import { play, toast, toastError } from '#lib/state.svelte';
@@ -37,7 +38,7 @@
 		del = null;
 		try {
 			await api.movieDelete(m.ref);
-			toast(`„${m.title}“ gelöscht`, 'ok');
+			toast(T('„{name}“ gelöscht', { name: m.title }), 'ok');
 			load(data?.directory);
 		} catch (e) {
 			toastError(e);
@@ -47,7 +48,7 @@
 	async function playOnTv(m: Movie) {
 		try {
 			await api.zap(m.ref);
-			toast(`Wiedergabe auf dem TV: ${m.title}`, 'ok');
+			toast(T('Wiedergabe auf dem TV: {title}', { title: m.title }), 'ok');
 		} catch (e) {
 			toastError(e);
 		}
@@ -58,18 +59,18 @@
 <div class="page">
 	<div class="page-head">
 		<div class="grow">
-			<h1>Aufnahmen</h1>
-			<p>{data?.movies.length ?? 0} Aufnahmen · {fmtBytes(total)} · <span class="mono">{data?.directory}</span></p>
+			<h1>{T('Aufnahmen')}</h1>
+			<p>{data?.movies.length ?? 0} {T('Aufnahmen ·')} {fmtBytes(total)} · <span class="mono">{data?.directory}</span></p>
 		</div>
-		<div class="search"><Search size={16} /><input class="input" placeholder="Suchen" bind:value={q} /></div>
+		<div class="search"><Search size={16} /><input class="input" placeholder={T('Suchen')} bind:value={q} /></div>
 		<select class="input" bind:value={sort}>
-			<option value="date">Neueste zuerst</option>
-			<option value="name">Titel A–Z</option>
-			<option value="size">Größte zuerst</option>
+			<option value="date">{T('Neueste zuerst')}</option>
+			<option value="name">{T('Titel A–Z')}</option>
+			<option value="size">{T('Größte zuerst')}</option>
 		</select>
 		<div class="seg">
-			<button class:on={layout === 'grid'} onclick={() => (layout = 'grid')} aria-label="Kacheln"><LayoutGrid size={15} /></button>
-			<button class:on={layout === 'list'} onclick={() => (layout = 'list')} aria-label="Liste"><List size={15} /></button>
+			<button class:on={layout === 'grid'} onclick={() => (layout = 'grid')} aria-label={T('Kacheln')}><LayoutGrid size={15} /></button>
+			<button class:on={layout === 'list'} onclick={() => (layout = 'list')} aria-label={T('Liste')}><List size={15} /></button>
 		</div>
 	</div>
 
@@ -99,24 +100,24 @@
 				<div class="acts">
 					<span class="tiny dim">{fmtBytes(m.size)}</span>
 					<span class="spacer"></span>
-					<button class="btn ghost icon sm" title="Im Browser abspielen" onclick={() => watch(m)}><Play size={15} /></button>
-					<button class="btn ghost icon sm" title="Auf dem TV abspielen" onclick={() => playOnTv(m)}><Tv size={15} /></button>
-					<a class="btn ghost icon sm" title="In VLC öffnen" href={urls.m3u(m.ref, m.title)}><ExternalLink size={15} /></a>
-					<a class="btn ghost icon sm" title="Herunterladen" href={urls.file(m.filename, true)}><Download size={15} /></a>
-					<button class="btn ghost icon sm" title="Löschen" onclick={() => (del = m)}><Trash2 size={15} /></button>
+					<button class="btn ghost icon sm" title={T('Im Browser abspielen')} onclick={() => watch(m)}><Play size={15} /></button>
+					<button class="btn ghost icon sm" title={T('Auf dem TV abspielen')} onclick={() => playOnTv(m)}><Tv size={15} /></button>
+					<a class="btn ghost icon sm" title={T('In VLC öffnen')} href={urls.m3u(m.ref, m.title)}><ExternalLink size={15} /></a>
+					<a class="btn ghost icon sm" title={T('Herunterladen')} href={urls.file(m.filename, true)}><Download size={15} /></a>
+					<button class="btn ghost icon sm" title={T('Löschen')} onclick={() => (del = m)}><Trash2 size={15} /></button>
 				</div>
 			</article>
 		{:else}
-			<div class="panel empty" style="grid-column:1/-1"><Film size={36} strokeWidth={1.4} /> Keine Aufnahmen gefunden.</div>
+			<div class="panel empty" style="grid-column:1/-1"><Film size={36} strokeWidth={1.4} /> {T('Keine Aufnahmen gefunden.')}</div>
 		{/each}
 	</div>
 </div>
 
-<Modal bind:open={() => !!del, (v) => { if (!v) del = null; }} title="Aufnahme löschen?" width={440}>
-	<p class="muted" style="margin:0">„{del?.title}“ ({del ? fmtBytes(del.size) : ''}) wird endgültig gelöscht.</p>
+<Modal bind:open={() => !!del, (v) => { if (!v) del = null; }} title={T('Aufnahme löschen?')} width={440}>
+	<p class="muted" style="margin:0">„{del?.title}“ ({del ? fmtBytes(del.size) : ''}{T(') wird endgültig gelöscht.')}</p>
 	{#snippet footer()}
-		<button class="btn" onclick={() => (del = null)}>Abbrechen</button>
-		<button class="btn danger" onclick={remove}><Trash2 size={15} /> Löschen</button>
+		<button class="btn" onclick={() => (del = null)}>{T('Abbrechen')}</button>
+		<button class="btn danger" onclick={remove}><Trash2 size={15} /> {T('Löschen')}</button>
 	{/snippet}
 </Modal>
 

@@ -35,6 +35,7 @@ type Config struct {
 	OpenWebifURL string `json:"openwebifUrl"`
 	// Port80: also serve on WebifPort (80) as the box's main web interface,
 	// OpenWebif moved to OpenWebifMovedPort
+	Language           string   `json:"language,omitempty"` // UI language: auto or a code
 	Port80             bool     `json:"port80,omitempty"`
 	WebifPort          int      `json:"webifPort,omitempty"`
 	OpenWebifMovedPort int      `json:"openwebifMovedPort,omitempty"`

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0
+- **Multilingual interface**: Deutsch, English, Türkçe, Nederlands, Français, Italiano, Español, Polski. Einstellungen → Sprache: automatic (browser language) or a fixed language for all devices; dates and weekdays follow the language. Translations other than German were made by machine – improvements welcome (`web/src/lib/i18n/*.json`, the German text is the key)
+
 ## 0.7.0
 - **Other web interfaces on the box are linked**: NextWebif finds OSCam, NCam, CCcam, GBox, OpenWebif, Tvheadend, MiniDLNA, Transmission, xupnpd, pyLoad and plain web servers from their listening ports and links them in the sidebar („Auf der Box") and on the overview. OSCam/NCam: port and HTTPS are read from the `[webif]` section of `oscam.conf`/`ncam.conf`
 

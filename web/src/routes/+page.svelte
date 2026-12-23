@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { T } from '#lib/i18n/index.svelte';
 	import { onMount } from 'svelte';
 	import { api, urls } from '#lib/api';
 	import { clock, live, play, toast, toastError, webuiUrl } from '#lib/state.svelte';
@@ -92,7 +93,7 @@
 		if (!st?.event) return;
 		try {
 			await api.timerAdd({ serviceRef: st.serviceRef, eventId: st.event.id });
-			toast(`Aufnahme gestartet: ${st.event.title}`, 'ok');
+			toast(T('Aufnahme gestartet: {title}', { title: st.event.title }), 'ok');
 		} catch (e) {
 			toastError(e);
 		}
@@ -111,7 +112,7 @@
 	async function sendMsg() {
 		try {
 			await api.message(msgText, 1, 15);
-			toast('Nachricht auf dem TV angezeigt', 'ok');
+			toast(T('Nachricht auf dem TV angezeigt'), 'ok');
 			msgOpen = false;
 			msgText = '';
 		} catch (e) {
@@ -125,8 +126,8 @@
 <div class="page">
 	<div class="page-head">
 		<div>
-			<h1>Übersicht</h1>
-			<p>{info ? `${info.brand} ${info.model}` : 'Receiver'} · {info?.image ?? ''}</p>
+			<h1>{T('Übersicht')}</h1>
+			<p>{info ? `${info.brand} ${info.model}` : T('Receiver')} · {info?.image ?? ''}</p>
 		</div>
 	</div>
 
@@ -135,7 +136,7 @@
 		<section class="panel hero">
 			<div class="shot" style={shot ? `background-image:url('${shot}')` : ''}>
 				<div class="shade"></div>
-				<button class="btn sm ghost refresh" onclick={refreshShot} title="Screenshot aktualisieren">
+				<button class="btn sm ghost refresh" onclick={refreshShot} title={T('Screenshot aktualisieren')}>
 					<RefreshCw size={15} class={shotLoading ? 'spin' : ''} />
 				</button>
 				{#if st}
@@ -146,18 +147,18 @@
 								<div class="row" style="gap:8px">
 									<b class="chan">{st.serviceName}</b>
 									{#if st.recording}<span class="chip rec"><span class="dot rec"></span> REC</span>{/if}
-									{#if st.standby}<span class="chip">Standby</span>{/if}
+									{#if st.standby}<span class="chip">{T('Standby')}</span>{/if}
 								</div>
 								{#if st.event}<div class="small muted">{fmtTime(st.event.begin)} – {fmtTime(st.event.begin + st.event.duration)} · {remaining(st.event, clock.now)}</div>{/if}
 							</div>
 						</div>
-						<h2 class="event">{st.event?.title ?? 'Keine EPG-Daten'}</h2>
+						<h2 class="event">{st.event?.title ?? T('Keine EPG-Daten')}</h2>
 						{#if st.event?.short}<p class="muted desc">{st.event.short}</p>{/if}
 						{#if st.event}<div class="bar"><i style="width:{progress(st.event, clock.now) * 100}%"></i></div>{/if}
 						<div class="row wrap" style="margin-top:16px">
-							<button class="btn primary" onclick={watch}><MonitorPlay size={17} /> Im Browser ansehen</button>
-							<a class="btn" href="/remote"><Gamepad2 size={17} /> Fernbedienung</a>
-							{#if st.event}<button class="btn" onclick={recordNow}><CircleDot size={17} color="var(--rec)" /> Aufnehmen</button>{/if}
+							<button class="btn primary" onclick={watch}><MonitorPlay size={17} /> {T('Im Browser ansehen')}</button>
+							<a class="btn" href="/remote"><Gamepad2 size={17} /> {T('Fernbedienung')}</a>
+							{#if st.event}<button class="btn" onclick={recordNow}><CircleDot size={17} color="var(--rec)" /> {T('Aufnehmen')}</button>{/if}
 						</div>
 					</div>
 				{/if}
@@ -176,7 +177,7 @@
 
 		<!-- SIGNAL -->
 		<section class="panel card">
-			<div class="card-head"><Satellite size={18} /><h3>Empfang</h3>{#if liveTuner}<span class="chip ok" title={liveTuner[0].type}>Tuner {letter(liveTuner[0], liveTuner[1])}</span>{/if}<span class="spacer"></span><span class="tiny dim">{sig?.db ?? ''}</span></div>
+			<div class="card-head"><Satellite size={18} /><h3>{T('Empfang')}</h3>{#if liveTuner}<span class="chip ok" title={liveTuner[0].type}>{T('Tuner')} {letter(liveTuner[0], liveTuner[1])}</span>{/if}<span class="spacer"></span><span class="tiny dim">{sig?.db ?? ''}</span></div>
 			<div class="gauges">
 				{#each [{ l: 'SNR', v: sig?.snr ?? 0, c: '#64d2ff' }, { l: 'AGC', v: sig?.agc ?? 0, c: '#30d158' }] as g}
 					<div class="gauge" style="--c:{g.c}; background:{gauge(g.v)}">
@@ -186,16 +187,16 @@
 				<div class="ber">
 					<span class="tiny dim">BER</span>
 					<b class:bad={(sig?.ber ?? 0) > 0}>{sig?.ber ?? 0}</b>
-					<span class="tiny {(sig?.snr ?? 0) > 60 ? 'chip ok' : 'chip warn'}">{(sig?.snr ?? 0) > 60 ? 'Sehr gut' : 'Schwach'}</span>
+					<span class="tiny {(sig?.snr ?? 0) > 60 ? 'chip ok' : 'chip warn'}">{(sig?.snr ?? 0) > 60 ? T('Sehr gut') : T('Schwach')}</span>
 				</div>
 			</div>
 		</section>
 
 		<!-- TIMERS -->
 		<section class="panel card">
-			<div class="card-head"><AlarmClock size={18} /><h3>Nächste Timer</h3><span class="spacer"></span><a href="/timers" class="btn ghost sm">Alle <ArrowRight size={14} /></a></div>
+			<div class="card-head"><AlarmClock size={18} /><h3>{T('Nächste Timer')}</h3><span class="spacer"></span><a href="/timers" class="btn ghost sm">{T('Alle')} <ArrowRight size={14} /></a></div>
 			{#if timers.length === 0}
-				<div class="dim small" style="padding:10px 0">Keine Timer geplant.</div>
+				<div class="dim small" style="padding:10px 0">{T('Keine Timer geplant.')}</div>
 			{:else}
 				<div class="list">
 					{#each timers as t}
@@ -205,7 +206,7 @@
 								<div class="ellipsis small"><b>{t.name}</b></div>
 								<div class="tiny dim">{fmtRelDay(t.begin)} · {fmtTime(t.begin)} · {t.serviceName}</div>
 							</div>
-							{#if t.state === 2}<span class="chip rec">läuft</span>{:else if t.justplay}<span class="chip">Zap</span>{/if}
+							{#if t.state === 2}<span class="chip rec">{T('läuft')}</span>{:else if t.justplay}<span class="chip">{T('Zap')}</span>{/if}
 						</div>
 					{/each}
 				</div>
@@ -214,14 +215,14 @@
 
 		<!-- SYSTEM -->
 		<section class="panel card">
-			<div class="card-head"><Cpu size={18} /><h3>System</h3></div>
+			<div class="card-head"><Cpu size={18} /><h3>{T('System')}</h3></div>
 			{#if info}
 				<dl>
-					<dt>Modell</dt><dd>{info.brand} {info.model}</dd>
-					<dt>Image</dt><dd>{info.image}</dd>
-					<dt>Chipsatz</dt><dd>{info.chipset || '–'}</dd>
-					<dt>Kernel</dt><dd>{info.kernel}</dd>
-					<dt>Laufzeit</dt><dd>{info.uptime}</dd>
+					<dt>{T('Modell')}</dt><dd>{info.brand} {info.model}</dd>
+					<dt>{T('Image')}</dt><dd>{info.image}</dd>
+					<dt>{T('Chipsatz')}</dt><dd>{info.chipset || '–'}</dd>
+					<dt>{T('Kernel')}</dt><dd>{info.kernel}</dd>
+					<dt>{T('Laufzeit')}</dt><dd>{info.uptime}</dd>
 					{#each info.ifaces ?? [] as i}<dt>{i.name}</dt><dd class="mono">{i.ip}</dd>{/each}
 				</dl>
 			{/if}
@@ -229,7 +230,7 @@
 
 		<!-- TUNERS -->
 		<section class="panel card">
-			<div class="card-head"><Network size={18} /><h3>Tuner</h3><span class="spacer"></span><span class="tiny dim">{busy.length} von {tuners.length} belegt</span></div>
+			<div class="card-head"><Network size={18} /><h3>{T('Tuner')}</h3><span class="spacer"></span><span class="tiny dim">{T('{n} von {total} belegt', { n: busy.length, total: tuners.length })}</span></div>
 			<div class="tuners">
 				{#each tuners as t, i}
 					<div class="tuner" class:live={!!t.live} class:rec={!!t.rec} class:stream={!!t.stream && !t.live && !t.rec} title="{t.name} · {t.type}">
@@ -241,40 +242,40 @@
 			{#if busy.length}
 				<div class="busy">
 					{#each busy as [t, i]}
-						{#if t.live}<div class="use"><span class="tl live">{letter(t, i)}</span><span class="kind">Live</span><span class="ellipsis">{t.live}</span></div>{/if}
-						{#if t.rec}<div class="use"><span class="tl rec">{letter(t, i)}</span><span class="kind">Aufnahme</span><span class="ellipsis">{t.rec}</span></div>{/if}
-						{#if t.stream}<div class="use"><span class="tl stream">{letter(t, i)}</span><span class="kind">Stream</span><span class="ellipsis">{t.stream}</span></div>{/if}
+						{#if t.live}<div class="use"><span class="tl live">{letter(t, i)}</span><span class="kind">{T('Live')}</span><span class="ellipsis">{t.live}</span></div>{/if}
+						{#if t.rec}<div class="use"><span class="tl rec">{letter(t, i)}</span><span class="kind">{T('Aufnahme')}</span><span class="ellipsis">{t.rec}</span></div>{/if}
+						{#if t.stream}<div class="use"><span class="tl stream">{letter(t, i)}</span><span class="kind">{T('Stream')}</span><span class="ellipsis">{t.stream}</span></div>{/if}
 					{/each}
 				</div>
 			{:else if tuners.length}
-				<div class="small dim" style="margin-top:12px">Alle Tuner frei</div>
+				<div class="small dim" style="margin-top:12px">{T('Alle Tuner frei')}</div>
 			{/if}
 		</section>
 
 		<!-- STORAGE -->
 		<section class="panel card">
-			<div class="card-head"><HardDrive size={18} /><h3>Speicher</h3></div>
+			<div class="card-head"><HardDrive size={18} /><h3>{T('Speicher')}</h3></div>
 			{#each info?.disks ?? [] as d}
 				{@const cap = parseFloat(d.capacity)}
 				{@const free = parseFloat(d.free)}
 				<div class="disk">
-					<div class="row small"><b>{d.mount}</b><span class="dim ellipsis">{d.model}</span><span class="spacer"></span><span class="muted">{d.free} frei</span></div>
+					<div class="row small"><b>{d.mount}</b><span class="dim ellipsis">{d.model}</span><span class="spacer"></span><span class="muted">{d.free} {T('frei')}</span></div>
 					<div class="bar" style="height:6px;margin-top:6px"><i style="width:{cap ? (1 - free / cap) * 100 : 0}%"></i></div>
 				</div>
 			{:else}
-				<div class="dim small">Kein Datenträger gefunden.</div>
+				<div class="dim small">{T('Kein Datenträger gefunden.')}</div>
 			{/each}
 		</section>
 
 		{#if live.webuis.length}
 			<!-- OTHER WEB INTERFACES ON THE BOX -->
 			<section class="panel card">
-				<div class="card-head"><AppWindow size={18} /><h3>Weboberflächen</h3></div>
+				<div class="card-head"><AppWindow size={18} /><h3>{T('Weboberflächen')}</h3></div>
 				<div class="links">
 					{#each live.webuis as u (u.id)}
 						<a class="link" href={webuiUrl(u)} target="_blank" rel="noopener">
 							<b class="ellipsis">{u.name}</b>
-							<span class="small dim">{u.scheme === 'https' ? 'HTTPS · ' : ''}Port {u.port}</span>
+							<span class="small dim">{u.scheme === 'https' ? 'HTTPS · ' : ''}{T('Port')} {u.port}</span>
 							<ExternalLink size={15} class="dim" />
 						</a>
 					{/each}
@@ -284,13 +285,13 @@
 
 		<!-- POWER -->
 		<section class="panel card actions">
-			<div class="card-head"><Power size={18} /><h3>Aktionen</h3></div>
+			<div class="card-head"><Power size={18} /><h3>{T('Aktionen')}</h3></div>
 			<div class="act-grid">
-				<button class="btn" onclick={() => power(0, 'Standby umgeschaltet')}><Moon size={17} /> Standby</button>
-				<button class="btn" onclick={() => (confirmPower = { state: 3, label: 'GUI wird neu gestartet' })}><RotateCcw size={17} /> GUI-Neustart</button>
-				<button class="btn" onclick={() => (confirmPower = { state: 2, label: 'Receiver startet neu' })}><RefreshCw size={17} /> Neustart</button>
-				<button class="btn danger" onclick={() => (confirmPower = { state: 1, label: 'Receiver fährt herunter' })}><PowerOff size={17} /> Ausschalten</button>
-				<button class="btn" style="grid-column: 1 / -1" onclick={() => (msgOpen = true)}><MessageSquare size={17} /> Nachricht auf TV senden</button>
+				<button class="btn" onclick={() => power(0, T('Standby umgeschaltet'))}><Moon size={17} /> {T('Standby')}</button>
+				<button class="btn" onclick={() => (confirmPower = { state: 3, label: T('GUI wird neu gestartet') })}><RotateCcw size={17} /> {T('GUI-Neustart')}</button>
+				<button class="btn" onclick={() => (confirmPower = { state: 2, label: T('Receiver startet neu') })}><RefreshCw size={17} /> {T('Neustart')}</button>
+				<button class="btn danger" onclick={() => (confirmPower = { state: 1, label: T('Receiver fährt herunter') })}><PowerOff size={17} /> {T('Ausschalten')}</button>
+				<button class="btn" style="grid-column: 1 / -1" onclick={() => (msgOpen = true)}><MessageSquare size={17} /> {T('Nachricht auf TV senden')}</button>
 			</div>
 		</section>
 	</div>
@@ -298,19 +299,19 @@
 
 <EventSheet bind:event={sel} />
 
-<Modal bind:open={msgOpen} title="Nachricht an den TV">
-	<textarea class="input" rows="4" style="width:100%" placeholder="z. B. Essen ist fertig! 🍽" bind:value={msgText}></textarea>
+<Modal bind:open={msgOpen} title={T('Nachricht an den TV')}>
+	<textarea class="input" rows="4" style="width:100%" placeholder={T('z. B. Essen ist fertig! 🍽')} bind:value={msgText}></textarea>
 	{#snippet footer()}
-		<button class="btn" onclick={() => (msgOpen = false)}>Abbrechen</button>
-		<button class="btn primary" disabled={!msgText.trim()} onclick={sendMsg}>Senden</button>
+		<button class="btn" onclick={() => (msgOpen = false)}>{T('Abbrechen')}</button>
+		<button class="btn primary" disabled={!msgText.trim()} onclick={sendMsg}>{T('Senden')}</button>
 	{/snippet}
 </Modal>
 
-<Modal bind:open={() => !!confirmPower, (v) => { if (!v) confirmPower = null; }} title="Bist du sicher?" width={420}>
-	<p class="muted" style="margin:0">{confirmPower?.label}. Laufende Aufnahmen werden dabei unterbrochen.</p>
+<Modal bind:open={() => !!confirmPower, (v) => { if (!v) confirmPower = null; }} title={T('Bist du sicher?')} width={420}>
+	<p class="muted" style="margin:0">{confirmPower?.label}{T('. Laufende Aufnahmen werden dabei unterbrochen.')}</p>
 	{#snippet footer()}
-		<button class="btn" onclick={() => (confirmPower = null)}>Abbrechen</button>
-		<button class="btn danger" onclick={() => confirmPower && power(confirmPower.state, confirmPower.label)}>Ausführen</button>
+		<button class="btn" onclick={() => (confirmPower = null)}>{T('Abbrechen')}</button>
+		<button class="btn danger" onclick={() => confirmPower && power(confirmPower.state, confirmPower.label)}>{T('Ausführen')}</button>
 	{/snippet}
 </Modal>
 
@@ -573,8 +574,15 @@
 	}
 	.act-grid {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: 8px;
+	}
+	/* longer labels in other languages wrap instead of overflowing */
+	.act-grid .btn {
+		min-width: 0;
+		white-space: normal;
+		line-height: 1.2;
+		text-align: center;
 	}
 	@media (max-width: 1280px) {
 		.hero {
